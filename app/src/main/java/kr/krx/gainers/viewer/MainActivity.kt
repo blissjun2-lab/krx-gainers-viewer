@@ -8,9 +8,13 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * KRX 급등주 뷰어
@@ -18,6 +22,11 @@ import android.webkit.WebViewClient
  * 로컬 asset(index.html + gainers.js/gainers.json)으로 UI를 띄우고,
  * 새로고침 시 GitHub raw의 data/gainers.json을 내려받아 최신 거래일의 급등주·이슈를 표시한다.
  * 외부 https 링크(네이버 증권 종목 페이지 등)는 WebView 안이 아니라 기본 브라우저로 연다.
+ *
+ * 카드 안 '추정 거래대금' 막대는 네이버 차트 JSON API(api.stock.naver.com)를 쓰는데,
+ * 이 API는 Origin 헤더가 null인 요청(WebView의 file:// 페이지)을 403으로 거부한다.
+ * 그래서 해당 API 요청만 shouldInterceptRequest에서 네이티브로 대신 받아와
+ * Access-Control-Allow-Origin: * 응답으로 돌려준다.
  */
 class MainActivity : Activity() {
 
@@ -43,6 +52,10 @@ class MainActivity : Activity() {
                 displayZoomControls = false
             }
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    return interceptNaverChart(request)
+                }
+
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url?.toString() ?: return false
                     return openExternalIfNeeded(url)
@@ -66,6 +79,60 @@ class MainActivity : Activity() {
             true
         } catch (e: ActivityNotFoundException) {
             true
+        }
+    }
+
+    /**
+     * 네이버 차트 JSON API(https://api.stock.naver.com/chart/domestic/item/...)만 가로채서
+     * 네이티브 HTTP 요청(Origin 헤더 없음)으로 받아온 뒤 CORS 헤더를 붙여 돌려준다.
+     * 그 밖의 요청은 null을 돌려 WebView 기본 처리로 넘긴다.
+     */
+    private fun interceptNaverChart(request: WebResourceRequest?): WebResourceResponse? {
+        val req = request ?: return null
+        val uri = req.url ?: return null
+        if (req.method != "GET") return null
+        if (uri.host != "api.stock.naver.com") return null
+        val path = uri.path ?: return null
+        if (!path.startsWith("/chart/domestic/item/")) return null
+        return fetchNaverChart(uri.toString())
+    }
+
+    private fun fetchNaverChart(url: String): WebResourceResponse {
+        var conn: HttpURLConnection? = null
+        try {
+            val c = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8000
+                readTimeout = 8000
+                setRequestProperty("Accept", "application/json")
+                // Origin 헤더는 붙이지 않는다 — api.stock.naver.com은 Origin: null을 403으로 거부한다.
+            }
+            conn = c
+            val status = c.responseCode
+            val stream = if (status in 200..299) c.inputStream else c.errorStream
+            val body = stream?.use { it.readBytes() } ?: ByteArray(0)
+            val headers = mapOf(
+                "Access-Control-Allow-Origin" to "*",
+                "Cache-Control" to "no-store",
+                "Content-Type" to "application/json; charset=utf-8"
+            )
+            return if (status in 200..299) {
+                WebResourceResponse("application/json", "utf-8", 200, "OK", headers, ByteArrayInputStream(body))
+            } else {
+                WebResourceResponse(
+                    "application/json", "utf-8", status.coerceIn(400, 599), "NAVER_ERROR", headers,
+                    ByteArrayInputStream(body)
+                )
+            }
+        } catch (e: Exception) {
+            val body = "{\"error\":\"naver_chart_unreachable\"}".toByteArray(Charsets.UTF_8)
+            return WebResourceResponse(
+                "application/json", "utf-8", 502, "Bad Gateway",
+                mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "no-store"),
+                ByteArrayInputStream(body)
+            )
+        } finally {
+            conn?.disconnect()
         }
     }
 

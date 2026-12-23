@@ -605,6 +605,45 @@
   .chart-fallback { color: #5B4B45; }
   .chart-caption { margin-top: 5px; font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.4; }
 
+  /* ---------- Estimated trading value bars (추정 거래대금 · 종가 × 거래량) ---------- */
+  .est-panel {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-2);
+  }
+  .est-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .est-title { font-size: 11.5px; font-weight: 800; color: var(--text-2); line-height: 1.4; }
+  .est-readout { font-size: 11.5px; font-weight: 800; color: var(--accent-2); white-space: nowrap; margin-left: auto; }
+  .est-body {
+    background: #FFFFFF;
+    border: 1px solid #E7E1DC;
+    border-radius: 10px;
+    padding: 4px 4px 2px;
+    overflow: hidden;
+  }
+  .est-svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .est-loading, .est-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 68px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .est-loading { color: #8A8F98; }
+  .est-fallback { color: #5B4B45; }
+  .est-caption { margin-top: 5px; font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.4; }
+
   /* ---------- Tracking tab (추적관찰 ±5%) ---------- */
   .track-rule {
     margin-top: 10px;
@@ -1022,6 +1061,27 @@
     { id: 'minute', label: '분봉', path: 'area/day',     alt: '당일 분봉 영역 차트', caption: '네이버 증권 당일 장중 분봉 영역 차트 · 아래 막대는 거래량 (이동평균선 없음)' }
   ];
   var NETWORK_TIMEOUT_MS = 8000;
+
+  /* 추정 거래대금 막대: 네이버 차트 JSON API(종가·시가·거래량)로 계산 (공식 거래대금 아님) */
+  var EST_API_BASE = 'https://api.stock.naver.com/chart/domestic/item/';
+  var EST_TITLE = '추정 거래대금 막대 (종가 × 거래량 · 억 원)';
+  var EST_CAPTION = '* 추정치 = 종가 × 거래량 (실제 체결 거래대금과 소폭 차이 가능)';
+  var EST_ERROR_TEXT = '추정 거래대금 데이터를 불러오지 못했어요.';
+  var EST_LOADING_TEXT = '추정 거래대금 불러오는 중…';
+  var EST_LIMITS = { day: 36, week: 26, month: 12 };
+  var EST_SPAN_DAYS = { day: 90, week: 460, month: 800, minute: 5 };
+  var EST_MIN_START = 9 * 60;        // 09:00 (KRX 정규장 시작)
+  var EST_MIN_END = 15 * 60 + 30;    // 15:30 (KRX 정규장 마감)
+  var EST_MIN_BUCKET = 10;           // 분봉은 10분 단위로 묶어서 표시
+  var EST_MIN_SLOTS = 39;            // 09:00~15:30 = 390분 / 10분
+  var EST_UP_COLOR = '#dc2626';
+  var EST_DOWN_COLOR = '#2563eb';
+  var EST_W = 320, EST_H = 78, EST_BASE_Y = 62, EST_TOP_Y = 12, EST_AXIS_Y = 74, EST_MAX_TEXT_Y = 8.5;
+
+  var EST = {
+    cache: {},   // '코드:탭' → { status: 'loading' | 'loaded' | 'error', series: {...} }
+    sel: {}      // '코드:탭' → 선택한 막대의 슬롯 번호
+  };
 
   var S = {
     data: null,
@@ -1611,6 +1671,7 @@
         '<div class="chart-fallback" hidden>차트 이미지를 불러오지 못했어요 · 아래 네이버 증권 버튼으로 확인해 주세요</div>' +
       '</div>' +
       '<div class="chart-caption">' + esc(mode.caption) + '</div>' +
+      estPanelHTML(code, key, name) +
     '</div>';
   }
 
@@ -1663,6 +1724,8 @@
     if (!card || !card.querySelector) return;
     var panel = card.querySelector('.chart-panel');
     if (panel) loadChart(panel);
+    var estPanel = card.querySelector('.est-panel');
+    if (estPanel) loadEst(estPanel, true);
   }
 
   function handleChartTabClick(btn) {
@@ -1686,6 +1749,8 @@
     // 같은 탭을 다시 누를 때는 이미 표시 중인 차트를 그대로 둔다.
     // 오류 상태에서만 재시도(캐시 버스트 r 증가)한다.
     if (prevMode !== mode || state === 'error') loadChart(panel);
+    var estPanel = panel.querySelector('.est-panel');
+    if (estPanel) loadEst(estPanel, prevMode === mode);
   }
 
   function onChartImgLoad(e) {
@@ -1712,6 +1777,366 @@
     img.hidden = true;
     img.setAttribute('data-state', 'error');
     if (fallback) fallback.hidden = false;
+  }
+
+  /* ---------------- 카드 내 추정 거래대금 막대 (종가 × 거래량 · 억 원) ---------------- */
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function estYmd(date) {
+    return String(date.getFullYear()) + pad2(date.getMonth() + 1) + pad2(date.getDate());
+  }
+
+  function estUrl(code, mode) {
+    var now = new Date();
+    var span = EST_SPAN_DAYS[mode] || 90;
+    var start = new Date(now.getTime() - span * 86400000);
+    return EST_API_BASE + encodeURIComponent(String(code || '')) + '/' + mode +
+      '?startDateTime=' + estYmd(start) + '0000&endDateTime=' + estYmd(now) + '2359';
+  }
+
+  function estValueEok(close, vol) {
+    var c = num(close), v = num(vol);
+    if (isNaN(c) || isNaN(v) || c <= 0 || v <= 0) return NaN;
+    return c * v / 100000000;
+  }
+
+  function estMd(ymd) {
+    var s = String(ymd || '');
+    return s.length >= 8 ? s.slice(4, 6) + '.' + s.slice(6, 8) : s;
+  }
+
+  function estYm(ymd) {
+    var s = String(ymd || '');
+    return s.length >= 8 ? s.slice(2, 4) + '.' + s.slice(4, 6) : s;
+  }
+
+  function estHHMM(totalMin) {
+    return pad2(Math.floor(totalMin / 60)) + ':' + pad2(totalMin % 60);
+  }
+
+  function estBarLabel(ymd, mode) {
+    return mode === 'month' ? estYm(ymd) : estMd(ymd);
+  }
+
+  function estReadLabel(ymd, mode) {
+    if (mode === 'month') return estYm(ymd);
+    if (mode === 'week') return estMd(ymd) + '(주)';
+    return estMd(ymd);
+  }
+
+  function buildEstMinuteSeries(list) {
+    var lastDate = '';
+    for (var i = 0; i < list.length; i++) {
+      var dt = String((list[i] || {}).localDateTime || '').replace(/[^0-9]/g, '');
+      if (dt.length < 12) continue;
+      var d0 = dt.slice(0, 8);
+      if (d0 > lastDate) lastDate = d0;
+    }
+    if (!lastDate) return null;
+    var buckets = {};
+    for (var j = 0; j < list.length; j++) {
+      var r = list[j] || {};
+      var t = String(r.localDateTime || '').replace(/[^0-9]/g, '');
+      if (t.length < 12 || t.slice(0, 8) !== lastDate) continue;
+      var mins = Number(t.slice(8, 10)) * 60 + Number(t.slice(10, 12));
+      if (mins < EST_MIN_START || mins > EST_MIN_END) continue;   // KRX 정규장만
+      var slot = Math.floor((mins - EST_MIN_START) / EST_MIN_BUCKET);
+      if (slot > EST_MIN_SLOTS - 1) slot = EST_MIN_SLOTS - 1;
+      var c = num(r.currentPrice), o = num(r.openPrice), v = num(r.accumulatedTradingVolume);
+      if (isNaN(c) || isNaN(v)) continue;
+      if (isNaN(o)) o = c;
+      var b = buckets[slot];
+      if (!b) buckets[slot] = { o: o, c: c, v: v };
+      else { b.c = c; b.v += v; }
+    }
+    var bars = [];
+    var maxEok = 0;
+    for (var s = 0; s < EST_MIN_SLOTS; s++) {
+      var bb = buckets[s];
+      if (!bb) continue;
+      var val = estValueEok(bb.c, bb.v);
+      if (isNaN(val)) continue;
+      if (val > maxEok) maxEok = val;
+      var hhmm = estHHMM(EST_MIN_START + s * EST_MIN_BUCKET);
+      bars.push({
+        i: s,
+        k: hhmm,
+        read: estMd(lastDate) + ' ' + hhmm,
+        up: bb.c >= bb.o,
+        v: val
+      });
+    }
+    if (!bars.length) return null;
+    return {
+      mode: 'minute',
+      date: lastDate,
+      slots: EST_MIN_SLOTS,
+      bars: bars,
+      maxEok: maxEok,
+      axisStart: estHHMM(EST_MIN_START),
+      axisEnd: estHHMM(EST_MIN_END)
+    };
+  }
+
+  function buildEstSeries(raw, mode) {
+    var list = Array.isArray(raw) ? raw : [];
+    if (mode === 'minute') return buildEstMinuteSeries(list);
+    var rows = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i] || {};
+      var d = String(r.localDate || '').replace(/[^0-9]/g, '');
+      if (d.length !== 8) continue;
+      var c = num(r.closePrice), o = num(r.openPrice), v = num(r.accumulatedTradingVolume);
+      var val = estValueEok(c, v);
+      if (isNaN(val)) continue;
+      if (isNaN(o)) o = c;
+      rows.push({ d: d, up: c >= o, v: val });
+    }
+    rows.sort(function (a, b) { return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+    var uniq = [];
+    for (var j = 0; j < rows.length; j++) {
+      if (uniq.length && uniq[uniq.length - 1].d === rows[j].d) uniq[uniq.length - 1] = rows[j];
+      else uniq.push(rows[j]);
+    }
+    var limit = EST_LIMITS[mode] || 36;
+    var sliced = uniq.slice(-limit);
+    if (!sliced.length) return null;
+    var bars = [];
+    var maxEok = 0;
+    for (var k = 0; k < sliced.length; k++) {
+      var x = sliced[k];
+      if (x.v > maxEok) maxEok = x.v;
+      bars.push({
+        i: k,
+        k: estBarLabel(x.d, mode),
+        read: estReadLabel(x.d, mode),
+        up: x.up,
+        v: x.v
+      });
+    }
+    return {
+      mode: mode,
+      slots: bars.length,
+      bars: bars,
+      maxEok: maxEok,
+      axisStart: bars[0].k,
+      axisEnd: bars[bars.length - 1].k
+    };
+  }
+
+  function estNum(n) {
+    return String(Math.round(n * 10) / 10);
+  }
+
+  function estFmtEok(v) {
+    var n = num(v);
+    if (isNaN(n)) return '-';
+    if (n < 10) {
+      var r = Math.round(n * 10) / 10;
+      if (r >= 10) r = 10;
+      return (r % 1 === 0 ? String(r) : r.toFixed(1)) + '억';
+    }
+    return fmtEok(n);
+  }
+
+  function estChartSVG(series, selSlot) {
+    var n = series.slots || series.bars.length;
+    var slotW = EST_W / n;
+    var barW = Math.max(1.6, Math.min(14, slotW * 0.72));
+    var maxV = series.maxEok > 0 ? series.maxEok : 1;
+    var maxH = EST_BASE_Y - EST_TOP_Y;
+    var out = '';
+
+    if (selSlot >= 0) {
+      out += '<rect class="est-hi" x="' + estNum(selSlot * slotW) + '" y="11" width="' + estNum(slotW) +
+        '" height="52" fill="#17110F" fill-opacity="0.07" rx="2"/>';
+    }
+    for (var i = 0; i < series.bars.length; i++) {
+      var b = series.bars[i];
+      var h = Math.round((b.v / maxV) * maxH * 10) / 10;
+      if (h < 1) h = 1;
+      var x = b.i * slotW + (slotW - barW) / 2;
+      var y = EST_BASE_Y - h;
+      out += '<rect class="est-bar' + (b.i === selSlot ? ' sel' : '') + '" data-slot="' + b.i +
+        '" x="' + estNum(x) + '" y="' + estNum(y) + '" width="' + estNum(barW) +
+        '" height="' + estNum(h) + '" rx="' + (barW >= 4 ? 1 : 0.5) +
+        '" fill="' + (b.up ? EST_UP_COLOR : EST_DOWN_COLOR) + '"/>';
+    }
+    out += '<line x1="0" y1="' + EST_BASE_Y + '" x2="' + EST_W + '" y2="' + EST_BASE_Y +
+      '" stroke="#E7E1DC" stroke-width="1"/>';
+    out += '<text x="0" y="' + EST_MAX_TEXT_Y + '" font-size="8.5" font-weight="700" fill="#8E7F79">최대 ' +
+      esc(estFmtEok(series.maxEok)) + '</text>';
+    out += '<text x="0" y="' + EST_AXIS_Y + '" font-size="8.5" font-weight="600" fill="#8E7F79">' +
+      esc(series.axisStart) + '</text>';
+    out += '<text x="' + EST_W + '" y="' + EST_AXIS_Y + '" font-size="8.5" font-weight="600" fill="#8E7F79" text-anchor="end">' +
+      esc(series.axisEnd) + '</text>';
+
+    return '<svg class="est-svg" viewBox="0 0 ' + EST_W + ' ' + EST_H + '" role="img" aria-label="' +
+      esc('추정 거래대금 막대 · 최대 ' + estFmtEok(series.maxEok)) +
+      '" data-est-slots="' + n + '">' + out + '</svg>';
+  }
+
+  function estPanelHTML(code, key, name) {
+    return '<div class="est-panel" data-est-key="' + esc(key) + '" data-est-code="' + esc(code) +
+      '" data-est-name="' + esc(name || code) + '" data-est-state="idle">' +
+      '<div class="est-head">' +
+        '<span class="est-title">' + esc(EST_TITLE) + '</span>' +
+        '<span class="est-readout">–</span>' +
+      '</div>' +
+      '<div class="est-body"></div>' +
+      '<div class="est-caption">' + esc(EST_CAPTION) + '</div>' +
+    '</div>';
+  }
+
+  function estPanelMode(panel) {
+    return chartModeName(panel.getAttribute('data-est-key') || '');
+  }
+
+  function estSelSlot(series, ck) {
+    var s = EST.sel[ck];
+    if (s != null) {
+      for (var i = 0; i < series.bars.length; i++) {
+        if (series.bars[i].i === s) return s;
+      }
+    }
+    return series.bars.length ? series.bars[series.bars.length - 1].i : -1;
+  }
+
+  function estSetReadout(panel, text) {
+    var ro = panel.querySelector('.est-readout');
+    if (ro) ro.textContent = text;
+  }
+
+  function estShowLoading(panel) {
+    var body = panel.querySelector('.est-body');
+    if (body) body.innerHTML = '<div class="est-loading">' + esc(EST_LOADING_TEXT) + '</div>';
+    estSetReadout(panel, '불러오는 중…');
+    panel.setAttribute('data-est-state', 'loading');
+  }
+
+  function estShowError(panel) {
+    var body = panel.querySelector('.est-body');
+    if (body) body.innerHTML = '<div class="est-fallback">' + esc(EST_ERROR_TEXT) + '</div>';
+    estSetReadout(panel, '–');
+    panel.setAttribute('data-est-state', 'error');
+  }
+
+  function estRenderPanel(panel, series) {
+    var code = panel.getAttribute('data-est-code') || '';
+    var mode = estPanelMode(panel);
+    var ck = code + ':' + mode;
+    var selSlot = estSelSlot(series, ck);
+    var selBar = null;
+    for (var i = 0; i < series.bars.length; i++) {
+      if (series.bars[i].i === selSlot) selBar = series.bars[i];
+    }
+    if (!selBar) selBar = series.bars[series.bars.length - 1];
+    var body = panel.querySelector('.est-body');
+    if (body) body.innerHTML = estChartSVG(series, selSlot);
+    estSetReadout(panel, selBar.read + ' 약 ' + estFmtEok(selBar.v));
+    panel.setAttribute('data-est-mode', mode);
+    panel.setAttribute('data-est-state', 'loaded');
+  }
+
+  function refreshEstPanels(code, mode) {
+    if (!document.querySelectorAll) return;
+    var nodes = document.querySelectorAll('.est-panel');
+    for (var i = 0; i < nodes.length; i++) {
+      var p = nodes[i];
+      if ((p.getAttribute('data-est-code') || '') !== code) continue;
+      if (estPanelMode(p) !== mode) continue;
+      var entry = EST.cache[code + ':' + mode];
+      if (!entry) continue;
+      if (entry.status === 'loaded') estRenderPanel(p, entry.series);
+      else if (entry.status === 'error') estShowError(p);
+    }
+  }
+
+  function loadEst(panel, force) {
+    if (!panel || !panel.getAttribute) return;
+    var code = panel.getAttribute('data-est-code') || '';
+    if (!code) return;
+    var mode = estPanelMode(panel);
+    var ck = code + ':' + mode;
+    panel.setAttribute('data-est-mode', mode);
+    var entry = EST.cache[ck];
+    if (entry && entry.status === 'loaded') { estRenderPanel(panel, entry.series); return; }
+    if (entry && entry.status === 'loading') { estShowLoading(panel); return; }
+    if (entry && entry.status === 'error' && !force) { estShowError(panel); return; }
+
+    EST.cache[ck] = { status: 'loading' };
+    delete EST.sel[ck];
+    estShowLoading(panel);
+
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, NETWORK_TIMEOUT_MS) : null;
+
+    fetch(estUrl(code, mode), {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    }).then(function (json) {
+      var series = buildEstSeries(json, mode);
+      if (!series) {
+        EST.cache[ck] = { status: 'error' };
+        refreshEstPanels(code, mode);
+        return;
+      }
+      EST.cache[ck] = { status: 'loaded', series: series };
+      refreshEstPanels(code, mode);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      EST.cache[ck] = { status: 'error' };
+      refreshEstPanels(code, mode);
+    });
+  }
+
+  function estHandleChartTap(svg, e) {
+    var panel = svg && svg.closest ? svg.closest('.est-panel') : null;
+    if (!panel) return;
+    var code = panel.getAttribute('data-est-code') || '';
+    var mode = estPanelMode(panel);
+    var ck = code + ':' + mode;
+    var entry = EST.cache[ck];
+    if (!entry || entry.status !== 'loaded') return;
+    var series = entry.series;
+    var rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+    if (!rect || !rect.width) return;
+    var clientX = (typeof e.clientX === 'number') ? e.clientX : null;
+    if (clientX === null && e.changedTouches && e.changedTouches.length) {
+      clientX = e.changedTouches[0].clientX;
+    }
+    if (clientX === null || typeof clientX !== 'number') return;
+    var n = series.slots || series.bars.length;
+    var x = (clientX - rect.left) / rect.width * EST_W;
+    var slot = Math.floor(x / (EST_W / n));
+    if (slot < 0) slot = 0;
+    if (slot > n - 1) slot = n - 1;
+    var best = null, bestD = 9999;
+    for (var i = 0; i < series.bars.length; i++) {
+      var d = Math.abs(series.bars[i].i - slot);
+      if (d < bestD) { bestD = d; best = series.bars[i]; }
+    }
+    if (!best) return;
+    EST.sel[ck] = best.i;
+    estRenderPanel(panel, series);
+  }
+
+  function hydrateOpenCards(listEl) {
+    if (!listEl || !listEl.querySelectorAll) return;
+    var cards = listEl.querySelectorAll('.stock.open');
+    for (var i = 0; i < cards.length; i++) {
+      var ep = cards[i].querySelector ? cards[i].querySelector('.est-panel') : null;
+      if (ep) loadEst(ep, false);
+    }
   }
 
   function cardHTML(x, day, showDate) {
@@ -1811,6 +2236,7 @@
       }
     }
     $('cardList').innerHTML = html;
+    hydrateOpenCards($('cardList'));
     $('emptyState').hidden = shown !== 0;
   }
 
@@ -2094,6 +2520,7 @@
     var html = '';
     for (var j = 0; j < arr.length; j++) html += trackCardHTML(arr[j], tr);
     $('trackList').innerHTML = html;
+    hydrateOpenCards($('trackList'));
 
     var emptyEl = $('trackEmpty');
     if (arr.length > 0) {
@@ -2284,6 +2711,11 @@
         handleChartTabClick(chartTab);
         return;
       }
+      var estSvg = e.target.closest ? e.target.closest('.est-svg') : null;
+      if (estSvg) {
+        estHandleChartTap(estSvg, e);
+        return;
+      }
       var card = e.target.closest ? e.target.closest('.stock') : null;
       if (!card) return;
       var key = card.getAttribute('data-key');
@@ -2310,6 +2742,11 @@
       var chartTab = e.target.closest ? e.target.closest('.chart-tab') : null;
       if (chartTab) {
         handleChartTabClick(chartTab);
+        return;
+      }
+      var estSvg = e.target.closest ? e.target.closest('.est-svg') : null;
+      if (estSvg) {
+        estHandleChartTap(estSvg, e);
         return;
       }
       var card = e.target.closest ? e.target.closest('.stock') : null;

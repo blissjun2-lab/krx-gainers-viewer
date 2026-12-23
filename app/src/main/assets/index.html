@@ -851,7 +851,7 @@
 
     <button class="cond-banner" id="condBanner" type="button" aria-label="선별 조건 안내 보기">
       <span class="cond-banner-label">선별 조건</span>
-      <span class="cond-banner-text" id="condBannerText">(1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</span>
+      <span class="cond-banner-text" id="condBannerText">(1,000억↑ &amp; +13%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</span>
       <span class="cond-banner-more">안내 ›</span>
     </button>
 
@@ -890,7 +890,7 @@
     <div class="track-rule">
       <div class="track-rule-label">추적관찰 규칙</div>
       <div class="track-rule-main" id="trackRuleMain">선별 조건 충족 급등주 전용 · 급등 다음날부터 3거래일 · D0 종가 대비 ±5% 이내</div>
-      <div class="track-rule-sub" id="trackRuleSub">대상: (1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑) 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+3 정규장 종가가 D0 대비 ±5% 이내면 유지</div>
+      <div class="track-rule-sub" id="trackRuleSub">대상: (1,000억↑ &amp; +13%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑) 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+3 정규장 종가가 D0 대비 ±5% 이내면 유지</div>
     </div>
 
     <div class="track-summary" id="trackSummary"></div>
@@ -913,7 +913,7 @@
     <h2 class="sec-title">선별 조건 <span class="muted">KRX 정규장 09:00~15:30 기준</span></h2>
     <div class="card formula-card">
       <div class="formula-label">조건식 (셋 중 하나라도 만족)</div>
-      <div class="formula" id="formulaText">(1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</div>
+      <div class="formula" id="formulaText">(1,000억↑ &amp; +13%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</div>
       <div class="formula-row" id="condARow"></div>
       <div class="formula-row" id="condBRow"></div>
       <div class="formula-row" id="condCRow"></div>
@@ -1087,6 +1087,10 @@
 
   /* ---------------- 조건 판정 ---------------- */
 
+  function stripCondPrefix(label) {
+    return String(label).replace(/^조건\s*[A-Z]\s*·\s*/, '');
+  }
+
   function rules() {
     var m = (S.data && S.data.meta) || {};
     var a = m.condA || {};
@@ -1096,20 +1100,24 @@
     var bv = num(b.minValueEok), bc = num(b.minChangePct);
     var cv = num(c.minValueEok);
     var cLabel = c.label || '조건C · 상한가 & 300억↑';
+    var aLabel = a.label || '조건A · 1,000억↑ & +13%↑';
+    var bLabel = b.label || '조건B · 700억↑ & +23%↑';
     return {
       a: {
-        label: a.label || '1,000억↑ & +17%↑',
+        label: aLabel,
+        shortLabel: stripCondPrefix(aLabel),
         minValueEok: isNaN(av) ? 1000 : av,
-        minChangePct: isNaN(ac) ? 17 : ac
+        minChangePct: isNaN(ac) ? 13 : ac
       },
       b: {
-        label: b.label || '700억↑ & +23%↑',
+        label: bLabel,
+        shortLabel: stripCondPrefix(bLabel),
         minValueEok: isNaN(bv) ? 700 : bv,
         minChangePct: isNaN(bc) ? 23 : bc
       },
       c: {
         label: cLabel,
-        shortLabel: String(cLabel).replace(/^조건\s*[A-Z]\s*·\s*/, ''),
+        shortLabel: stripCondPrefix(cLabel),
         minValueEok: isNaN(cv) ? 300 : cv
       }
     };
@@ -1347,8 +1355,8 @@
 
   function filterLabel() {
     var r = rules();
-    if (S.filter === 'condA') return r.a.label;
-    if (S.filter === 'condB') return r.b.label;
+    if (S.filter === 'condA') return r.a.shortLabel;
+    if (S.filter === 'condB') return r.b.shortLabel;
     if (S.filter === 'condC') return r.c.shortLabel;
     if (S.filter === 'special') return '상한가·신규상장';
     return '전체';
@@ -1450,7 +1458,7 @@
 
   function renderCondBanner() {
     var m = (S.data && S.data.meta) || {};
-    var text = m.conditionText || '(1,000억↑ & +17%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
+    var text = m.conditionText || '(1,000억↑ & +13%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
     $('condBannerText').textContent = text;
   }
 
@@ -1459,8 +1467,8 @@
     var r = rules();
     var items = [
       ['all', '전체', c.all],
-      ['condA', r.a.label, c.condA],
-      ['condB', r.b.label, c.condB],
+      ['condA', r.a.shortLabel, c.condA],
+      ['condB', r.b.shortLabel, c.condB],
       ['condC', r.c.shortLabel, c.condC],
       ['special', '상한가·신규상장', c.special]
     ];
@@ -1492,8 +1500,8 @@
     var r = rules();
 
     var badges = '';
-    if (meetsA(x)) badges += '<span class="badge cond-a">조건A · ' + esc(r.a.label) + '</span>';
-    if (meetsB(x)) badges += '<span class="badge cond-b">조건B · ' + esc(r.b.label) + '</span>';
+    if (meetsA(x)) badges += '<span class="badge cond-a">조건A · ' + esc(r.a.shortLabel) + '</span>';
+    if (meetsB(x)) badges += '<span class="badge cond-b">조건B · ' + esc(r.b.shortLabel) + '</span>';
     if (meetsC(x)) badges += '<span class="badge cond-c">조건C · ' + esc(r.c.shortLabel) + '</span>';
     if (x.upperLimit) badges += '<span class="badge special">상한가</span>';
     if (x.newListing) badges += '<span class="badge special">상장 첫날</span>';
@@ -1594,7 +1602,7 @@
     var m = d.meta || {};
     var r = rules();
 
-    $('formulaText').textContent = m.conditionText || ('(' + r.a.label + ') OR (' + r.b.label + ') OR (상한가 & ' + r.c.minValueEok + '억↑)');
+    $('formulaText').textContent = m.conditionText || ('(' + r.a.shortLabel + ') OR (' + r.b.shortLabel + ') OR (상한가 & ' + r.c.minValueEok + '억↑)');
     $('condARow').innerHTML = '<span class="badge cond-a">A</span><span>거래대금 <b>' +
       esc(r.a.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> AND 전일 종가 대비 <b>+' +
       esc(r.a.minChangePct) + '% 이상</b></span>';
@@ -1663,7 +1671,7 @@
 
   function conditionText() {
     var m = (S.data && S.data.meta) || {};
-    return m.conditionText || '(1,000억↑ & +17%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
+    return m.conditionText || '(1,000억↑ & +13%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
   }
 
   function trackingRuleText(tr) {

@@ -48,6 +48,53 @@ def main() -> int:
                     return fail(f"{day['date']} items[{j}].{key}가 숫자가 아닙니다.")
         total_items += len(items)
 
+    # --- optional: condC in meta (조건 C: 상한가 & 300억↑) ---
+    meta = data["meta"]
+    if "condC" in meta:
+        cond_c = meta["condC"]
+        if not isinstance(cond_c, dict):
+            return fail("meta.condC가 객체가 아닙니다.")
+        v = cond_c.get("minValueEok")
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return fail("meta.condC.minValueEok가 숫자가 아닙니다.")
+
+    # --- optional: tracking (±5% 추적관찰). 없거나 비어 있어도 정상 ---
+    tracking_count = 0
+    tracking = data.get("tracking")
+    if tracking is not None:
+        if not isinstance(tracking, dict):
+            return fail("tracking이 객체가 아닙니다.")
+        band = tracking.get("bandPct", 5)
+        max_days = tracking.get("maxTradingDays", 3)
+        if isinstance(band, bool) or not isinstance(band, (int, float)) or band <= 0:
+            return fail("tracking.bandPct가 0보다 큰 숫자가 아닙니다.")
+        if isinstance(max_days, bool) or not isinstance(max_days, int) or max_days < 1:
+            return fail("tracking.maxTradingDays가 1 이상의 정수가 아닙니다.")
+        t_items = tracking.get("items", [])
+        if not isinstance(t_items, list):
+            return fail("tracking.items 배열이 없습니다.")
+        for k, ti in enumerate(t_items):
+            if not isinstance(ti, dict):
+                return fail(f"tracking.items[{k}]가 객체가 아닙니다.")
+            if not ti.get("code"):
+                return fail(f"tracking.items[{k}].code가 없습니다.")
+            if not ti.get("baseDate"):
+                return fail(f"tracking.items[{k}].baseDate가 없습니다.")
+            bc = ti.get("baseClose")
+            if bc is not None and (isinstance(bc, bool) or not isinstance(bc, (int, float))):
+                return fail(f"tracking.items[{k}].baseClose가 숫자가 아닙니다.")
+            off = ti.get("dayOffset", 1)
+            if isinstance(off, bool) or not isinstance(off, int) or off < 1 or off > max_days:
+                return fail(f"tracking.items[{k}].dayOffset이 1~{max_days} 사이의 정수가 아닙니다.")
+            for key in ("currentClose", "diffPct"):
+                v = ti.get(key)
+                if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))):
+                    return fail(f"tracking.items[{k}].{key}가 숫자 또는 null이 아닙니다.")
+            ib = ti.get("inBand")
+            if ib is not None and not isinstance(ib, bool):
+                return fail(f"tracking.items[{k}].inBand가 true/false/null이 아닙니다.")
+        tracking_count = len(t_items)
+
     os.makedirs(ASSETS, exist_ok=True)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
@@ -60,11 +107,10 @@ def main() -> int:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
 
-    meta = data["meta"]
     latest = max(str(d["date"]) for d in days)
     print(
         f"synced: {len(days)} days, {total_items} items, "
-        f"latest={latest}, dataTime={meta.get('dataTime')}"
+        f"tracking={tracking_count}, latest={latest}, dataTime={meta.get('dataTime')}"
     )
     return 0
 

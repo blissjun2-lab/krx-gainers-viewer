@@ -481,6 +481,7 @@
   }
   .cond-a { background: var(--up-bg); color: var(--up); }
   .cond-b { background: var(--warn-bg); color: var(--warn); }
+  .cond-c { background: var(--ok-bg); color: var(--ok); }
   .badge.special { background: var(--ok-bg); color: var(--ok); }
 
   .s-price-row {
@@ -543,6 +544,118 @@
     padding: 11px 12px;
   }
   .naver-btn:active { opacity: .85; }
+
+  /* ---------- Tracking tab (추적관찰 ±5%) ---------- */
+  .track-rule {
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ok);
+    border-radius: 13px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow);
+  }
+  .track-rule-label {
+    display: inline-block;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .03em;
+    color: var(--ok); background: var(--ok-bg);
+    border-radius: 6px; padding: 1px 6px 2px; margin-bottom: 5px;
+  }
+  .track-rule-main { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.45; }
+  .track-rule-sub { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
+  .track-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .ts-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .ts-k { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .ts-v { display: block; margin-top: 1px; font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .ts-v.ok { color: var(--ok); }
+  .ts-v.warn { color: var(--warn); }
+  .ts-v.muted { color: var(--muted); }
+
+  .track-notice {
+    display: flex; align-items: flex-start; gap: 7px;
+    margin-top: 9px;
+    background: var(--warn-bg);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 10px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--warn);
+  }
+  .track-notice .tn-icon { flex: none; }
+
+  .t-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .badge.d-offset { background: var(--accent-soft); color: var(--accent-2); }
+  .badge.t-in { background: var(--ok-bg); color: var(--ok); }
+  .badge.t-out { background: var(--up-bg); color: var(--up); }
+  .badge.t-wait { background: var(--gray-bg); color: var(--gray-fg); }
+
+  .t-pct { flex: none; font-size: 20px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .t-pct.up { color: var(--up); }
+  .t-pct.down { color: var(--down); }
+  .t-pct.flat { color: var(--text-2); }
+  .t-pct.wait { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+  .t-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+  .t-price {
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    padding: 8px 9px;
+    min-width: 0;
+  }
+  .t-price .k { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+  .t-price .v { display: block; margin-top: 2px; font-size: 15.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .t-price.base { border-color: var(--line); }
+
+  .t-gauge {
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    padding: 9px 11px 7px;
+  }
+  .t-gauge-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .t-gauge-top b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .t-bar { position: relative; height: 10px; margin: 11px 7px 0; border-radius: 999px; background: var(--gray-bg); }
+  .t-zone {
+    position: absolute; left: 25%; right: 25%; top: 0; bottom: 0;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok);
+    border-radius: 999px;
+    opacity: .75;
+  }
+  .t-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
+  .t-dot {
+    position: absolute; top: 50%;
+    width: 14px; height: 14px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--ok);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+    z-index: 1;
+  }
+  .t-dot.out { background: var(--accent); }
+  .t-dot.wait { background: var(--muted); opacity: .65; }
+  .t-axis { position: relative; height: 14px; margin: 4px 7px 0; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .t-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .t-axis span.edge-l { left: 0 !important; transform: none; }
+  .t-axis span.edge-r { right: 0; left: auto !important; transform: none; }
+  .t-axis span.band { font-weight: 700; color: var(--ok); }
 
   /* ---------- Day groups (전체 기간) ---------- */
   .day-head { margin: 14px 2px 8px; }
@@ -690,6 +803,7 @@
 
   @media (min-width: 640px) {
     .mkt-row { grid-template-columns: 1fr 1fr; }
+    .track-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .link-buttons { grid-template-columns: 1fr 1fr; }
     .link-buttons .footnote { grid-column: 1 / -1; }
   }
@@ -721,6 +835,7 @@
 
 <nav class="tabs" role="tablist">
   <button class="tab active" type="button" role="tab" data-tab="gainers">급등주 <span class="pill" id="tabGainersCount">–</span></button>
+  <button class="tab" type="button" role="tab" data-tab="tracking">추적관찰 <span class="pill" id="tabTrackingCount">–</span></button>
   <button class="tab" type="button" role="tab" data-tab="about">조건·안내</button>
 </nav>
 
@@ -736,7 +851,7 @@
 
     <button class="cond-banner" id="condBanner" type="button" aria-label="선별 조건 안내 보기">
       <span class="cond-banner-label">선별 조건</span>
-      <span class="cond-banner-text" id="condBannerText">(A: 1,000억↑ &amp; +17%↑) OR (B: 700억↑ &amp; +23%↑)</span>
+      <span class="cond-banner-text" id="condBannerText">(1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</span>
       <span class="cond-banner-more">안내 ›</span>
     </button>
 
@@ -770,14 +885,38 @@
     <div id="emptyState" class="empty" hidden>조건에 맞는 종목이 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>
   </section>
 
+  <!-- ================= 추적관찰 탭 ================= -->
+  <section id="tab-tracking" class="tab-panel" aria-label="급등 후 3거래일 ±5% 추적관찰">
+    <div class="track-rule">
+      <div class="track-rule-label">추적관찰 규칙</div>
+      <div class="track-rule-main" id="trackRuleMain">선별 조건 충족 급등주 전용 · 급등 다음날부터 3거래일 · D0 종가 대비 ±5% 이내</div>
+      <div class="track-rule-sub" id="trackRuleSub">대상: (1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑) 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+3 정규장 종가가 D0 대비 ±5% 이내면 유지</div>
+    </div>
+
+    <div class="track-summary" id="trackSummary"></div>
+    <div class="track-notice" id="trackNotice" hidden></div>
+
+    <div class="filters">
+      <div class="chips" id="trackChips"></div>
+      <div class="result-line">
+        <span id="trackResultCount">–</span>
+        <span id="trackFilterNote"></span>
+      </div>
+    </div>
+
+    <div id="trackList" class="list"></div>
+    <div id="trackEmpty" class="empty" hidden></div>
+  </section>
+
   <!-- ================= 조건·안내 탭 ================= -->
   <section id="tab-about" class="tab-panel" aria-label="조건과 데이터 안내">
     <h2 class="sec-title">선별 조건 <span class="muted">KRX 정규장 09:00~15:30 기준</span></h2>
     <div class="card formula-card">
-      <div class="formula-label">조건식 (둘 중 하나라도 만족)</div>
-      <div class="formula" id="formulaText">(A: 1,000억↑ &amp; +17%↑) OR (B: 700억↑ &amp; +23%↑)</div>
+      <div class="formula-label">조건식 (셋 중 하나라도 만족)</div>
+      <div class="formula" id="formulaText">(1,000억↑ &amp; +17%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑)</div>
       <div class="formula-row" id="condARow"></div>
       <div class="formula-row" id="condBRow"></div>
+      <div class="formula-row" id="condCRow"></div>
       <div class="formula-foot">※ 대체거래소(NXT) 프리·애프터마켓 및 시간외 단일가 수치는 제외합니다.</div>
     </div>
 
@@ -786,6 +925,9 @@
 
     <h2 class="sec-title">영웅문4 [0150] 조건검색식</h2>
     <div class="card market-card" id="heroInfo"></div>
+
+    <h2 class="sec-title">급등 후 추적관찰 (±5%)</h2>
+    <div class="card market-card" id="trackingInfo"></div>
 
     <h2 class="sec-title">데이터 · 새로고침</h2>
     <div class="card market-card" id="dataInfo"></div>
@@ -824,6 +966,8 @@
     query: '',
     allPeriod: false,
     expanded: {},
+    trackFilter: 'inBand', // 'inBand' | 'all' | 'd1' | 'd2' | 'd3'
+    trackExpanded: {},
     busy: false
   };
 
@@ -887,6 +1031,11 @@
     return p.length === 3 ? p[1] + '.' + p[2] : String(s || '');
   }
 
+  function slashDate(s) {
+    var p = String(s || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '/' + Number(p[2])) : String(s || '');
+  }
+
   function dayLabel(day) {
     if (!day) return '-';
     return dotDate(day.date) + (day.weekday ? ' (' + day.weekday + ')' : '');
@@ -942,8 +1091,11 @@
     var m = (S.data && S.data.meta) || {};
     var a = m.condA || {};
     var b = m.condB || {};
+    var c = m.condC || {};
     var av = num(a.minValueEok), ac = num(a.minChangePct);
     var bv = num(b.minValueEok), bc = num(b.minChangePct);
+    var cv = num(c.minValueEok);
+    var cLabel = c.label || '조건C · 상한가 & 300억↑';
     return {
       a: {
         label: a.label || '1,000억↑ & +17%↑',
@@ -954,6 +1106,11 @@
         label: b.label || '700억↑ & +23%↑',
         minValueEok: isNaN(bv) ? 700 : bv,
         minChangePct: isNaN(bc) ? 23 : bc
+      },
+      c: {
+        label: cLabel,
+        shortLabel: String(cLabel).replace(/^조건\s*[A-Z]\s*·\s*/, ''),
+        minValueEok: isNaN(cv) ? 300 : cv
       }
     };
   }
@@ -966,6 +1123,11 @@
   function meetsB(x) {
     var r = rules();
     return num(x.valueEok) >= r.b.minValueEok && num(x.changePct) >= r.b.minChangePct;
+  }
+
+  function meetsC(x) {
+    var r = rules();
+    return !!x.upperLimit && num(x.valueEok) >= r.c.minValueEok;
   }
 
   function isSpecial(x) { return !!x.upperLimit || !!x.newListing; }
@@ -988,7 +1150,113 @@
       return 0;
     });
     data.days = days;
+    data.tracking = normalizeTracking(data.tracking, days);
     return data;
+  }
+
+  function baseGainerInfo(days, baseDate, code) {
+    var fallback = null;
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
+      if (!d || !Array.isArray(d.items)) continue;
+      var items = d.items;
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        if (!it || String(it.code) !== String(code)) continue;
+        var merged = {
+          date: d.date,
+          name: it.name,
+          market: it.market,
+          close: it.close,
+          summary: it.summary,
+          issue: it.issue,
+          keywords: it.keywords
+        };
+        if (baseDate && d.date === baseDate) return merged;
+        if (!fallback) fallback = merged;
+      }
+    }
+    return fallback;
+  }
+
+  function compareTrackItems(a, b) {
+    var rank = { 'in': 0, 'wait': 1, 'out': 2 };
+    var ra = rank[a.status] - rank[b.status];
+    if (ra) return ra;
+    var da = a.dayOffset - b.dayOffset;
+    if (da) return da;
+    var ad = isNaN(a.diffPct) ? 9999 : Math.abs(a.diffPct);
+    var bd = isNaN(b.diffPct) ? 9999 : Math.abs(b.diffPct);
+    if (ad !== bd) return ad - bd;
+    return a.order - b.order;
+  }
+
+  function normalizeTracking(raw, days) {
+    var base = (raw && typeof raw === 'object') ? raw : {};
+    var bandPct = num(base.bandPct);
+    if (isNaN(bandPct) || bandPct <= 0) bandPct = 5;
+    var maxDays = num(base.maxTradingDays);
+    if (isNaN(maxDays) || maxDays < 1) maxDays = 3;
+    maxDays = Math.round(maxDays);
+
+    var out = {
+      asOfDate: base.asOfDate || null,
+      bandPct: bandPct,
+      maxTradingDays: maxDays,
+      notice: (typeof base.notice === 'string') ? base.notice.trim() : '',
+      items: []
+    };
+
+    var rawItems = Array.isArray(base.items) ? base.items : [];
+    for (var i = 0; i < rawItems.length; i++) {
+      var x = rawItems[i];
+      if (!x || typeof x !== 'object' || !x.code) continue;
+      var off = num(x.dayOffset);
+      if (isNaN(off)) off = 1;
+      off = Math.round(off);
+      if (off < 1 || off > maxDays) continue;
+
+      var baseDate = x.baseDate || null;
+      var info = baseGainerInfo(days, baseDate, x.code);
+      if (!baseDate && info) baseDate = info.date;
+
+      var baseClose = num(x.baseClose);
+      if (isNaN(baseClose) && info) baseClose = num(info.close);
+
+      var curClose = num(x.currentClose);
+      var diffPct = num(x.diffPct);
+      if (isNaN(diffPct) && !isNaN(baseClose) && baseClose > 0 && !isNaN(curClose)) {
+        diffPct = (curClose - baseClose) / baseClose * 100;
+      }
+
+      var inBand = null;
+      if (!isNaN(diffPct)) inBand = Math.abs(diffPct) <= bandPct + 1e-9;
+      else if (typeof x.inBand === 'boolean') inBand = x.inBand;
+
+      var status = inBand === true ? 'in' : (inBand === false ? 'out' : 'wait');
+
+      out.items.push({
+        key: String(x.code) + ':D' + off + ':' + (x.currentDate || 'wait') + ':' + i,
+        order: i,
+        code: String(x.code),
+        name: x.name || (info && info.name) || String(x.code),
+        market: x.market || (info && info.market) || '',
+        baseDate: baseDate,
+        baseClose: baseClose,
+        dayOffset: off,
+        currentDate: x.currentDate || null,
+        currentClose: curClose,
+        diffPct: diffPct,
+        inBand: inBand,
+        status: status,
+        summary: x.summary || (info && info.summary) || '',
+        issue: x.issue || (info && info.issue) || '',
+        keywords: Array.isArray(x.keywords) ? x.keywords : ((info && info.keywords) || [])
+      });
+    }
+
+    out.items.sort(compareTrackItems);
+    return out;
   }
 
   function totalItems(data) {
@@ -1022,7 +1290,7 @@
   /* ---------------- 필터 / 검색 / 정렬 ---------------- */
 
   function scopeCounts() {
-    var c = { all: 0, condA: 0, condB: 0, special: 0 };
+    var c = { all: 0, condA: 0, condB: 0, condC: 0, special: 0 };
     var days = scopeDays();
     for (var i = 0; i < days.length; i++) {
       var items = days[i].items || [];
@@ -1031,6 +1299,7 @@
         c.all++;
         if (meetsA(x)) c.condA++;
         if (meetsB(x)) c.condB++;
+        if (meetsC(x)) c.condC++;
         if (isSpecial(x)) c.special++;
       }
     }
@@ -1040,6 +1309,7 @@
   function passesFilter(x) {
     if (S.filter === 'condA') return meetsA(x);
     if (S.filter === 'condB') return meetsB(x);
+    if (S.filter === 'condC') return meetsC(x);
     if (S.filter === 'special') return isSpecial(x);
     return true;
   }
@@ -1079,6 +1349,7 @@
     var r = rules();
     if (S.filter === 'condA') return r.a.label;
     if (S.filter === 'condB') return r.b.label;
+    if (S.filter === 'condC') return r.c.shortLabel;
     if (S.filter === 'special') return '상한가·신규상장';
     return '전체';
   }
@@ -1116,6 +1387,8 @@
     $('dataTime').textContent = m.dataTime || '-';
     if (m.sessionShort) $('sessionText').textContent = m.sessionShort;
     $('tabGainersCount').textContent = count;
+    var tc = $('tabTrackingCount');
+    if (tc) tc.textContent = (S.data.tracking && S.data.tracking.items) ? S.data.tracking.items.length : 0;
     document.title = m.appName || 'KRX 급등주 뷰어';
   }
 
@@ -1177,7 +1450,7 @@
 
   function renderCondBanner() {
     var m = (S.data && S.data.meta) || {};
-    var text = m.conditionText || '(A: 1,000억↑ & +17%↑) OR (B: 700억↑ & +23%↑)';
+    var text = m.conditionText || '(1,000억↑ & +17%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
     $('condBannerText').textContent = text;
   }
 
@@ -1188,6 +1461,7 @@
       ['all', '전체', c.all],
       ['condA', r.a.label, c.condA],
       ['condB', r.b.label, c.condB],
+      ['condC', r.c.shortLabel, c.condC],
       ['special', '상한가·신규상장', c.special]
     ];
     $('filterChips').innerHTML = items.map(function (it) {
@@ -1220,6 +1494,7 @@
     var badges = '';
     if (meetsA(x)) badges += '<span class="badge cond-a">조건A · ' + esc(r.a.label) + '</span>';
     if (meetsB(x)) badges += '<span class="badge cond-b">조건B · ' + esc(r.b.label) + '</span>';
+    if (meetsC(x)) badges += '<span class="badge cond-c">조건C · ' + esc(r.c.shortLabel) + '</span>';
     if (x.upperLimit) badges += '<span class="badge special">상한가</span>';
     if (x.newListing) badges += '<span class="badge special">상장 첫날</span>';
 
@@ -1319,13 +1594,15 @@
     var m = d.meta || {};
     var r = rules();
 
-    $('formulaText').textContent = m.conditionText || ('(A: ' + r.a.label + ') OR (B: ' + r.b.label + ')');
+    $('formulaText').textContent = m.conditionText || ('(' + r.a.label + ') OR (' + r.b.label + ') OR (상한가 & ' + r.c.minValueEok + '억↑)');
     $('condARow').innerHTML = '<span class="badge cond-a">A</span><span>거래대금 <b>' +
       esc(r.a.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> AND 전일 종가 대비 <b>+' +
       esc(r.a.minChangePct) + '% 이상</b></span>';
     $('condBRow').innerHTML = '<span class="badge cond-b">B</span><span>거래대금 <b>' +
       esc(r.b.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> AND 전일 종가 대비 <b>+' +
       esc(r.b.minChangePct) + '% 이상</b></span>';
+    $('condCRow').innerHTML = '<span class="badge cond-c">C</span><span>상한가 마감 <b>AND</b> 거래대금 <b>' +
+      esc(r.c.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> <span class="muted">(종가 = 상한가)</span></span>';
 
     $('aboutInfo').innerHTML =
       infoRow('기준 세션', esc(m.session || 'KRX 정규장 09:00~15:30 (NXT 프리·애프터마켓, 시간외 단일가 제외)')) +
@@ -1335,12 +1612,22 @@
       infoRow('오른 이슈', esc(m.issueBasis || '당일 공시·뉴스·테마'));
 
     var hero = Array.isArray(m.hero) ? m.hero : [];
-    var heroHtml = infoRow('조합식', '<code class="mono">' + esc(m.heroFormula || '(A and B) or (C and D)') + '</code> <span class="muted">(괄호 필수)</span>');
+    var heroHtml = infoRow('조합식', '<code class="mono">' + esc(m.kiwoomFormula || m.heroFormula || '(A and B) or (C and D) or (E and F)') + '</code> <span class="muted">(괄호 필수)</span>');
     for (var i = 0; i < hero.length; i++) {
       heroHtml += '<div class="info-row"><span class="info-k">' + esc(hero[i].key) + '</span><span class="info-v">' + esc(hero[i].text) + '</span></div>';
     }
     if (m.heroNote) heroHtml += '<div class="info-note">※ ' + esc(m.heroNote) + '</div>';
     $('heroInfo').innerHTML = heroHtml;
+
+    var tr = getTracking();
+    var tc = trackCounts(tr);
+    $('trackingInfo').innerHTML =
+      infoRow('대상', '선별 조건 충족 급등주 전용 <span class="muted">(' + esc(conditionText()) + ')</span>') +
+      infoRow('기준(D0)', '급등 조건을 충족한 날의 KRX 정규장 종가') +
+      infoRow('추적 기간', '급등 다음날부터 ' + esc(tr.maxTradingDays) + '거래일 (D+1~D+' + esc(tr.maxTradingDays) + ' · 주말·휴장일 제외)') +
+      infoRow('유지 판정', 'D0 종가 대비 <b>-' + esc(fmtBand(tr.bandPct)) + '% ~ +' + esc(fmtBand(tr.bandPct)) + '%</b> 이내 (|등락률| ≤ ' + esc(fmtBand(tr.bandPct)) + '%)') +
+      infoRow('현재', '기준 급등일 ' + esc(tr.asOfDate ? dotDate(tr.asOfDate) : '-') + ' · 전체 ' + esc(tc.all) + '건 · ±' + esc(fmtBand(tr.bandPct)) + '% 이내 ' + esc(tc.inBand) + '건 · 대기 ' + esc(tc.wait) + '건') +
+      '<div class="info-note">※ 급등 조건을 충족한 급등주만 추적관찰에 포함되며, 투자 권유가 아닙니다.</div>';
 
     var days = d.days || [];
     var first = days[days.length - 1], last = days[0];
@@ -1356,6 +1643,260 @@
       '<div class="info-time">새로고침 버튼을 누르면 GitHub의 <b>data/gainers.json</b>을 내려받아 앱 재설치 없이 최신 거래일을 표시합니다. 실패하면 내장 데이터를 그대로 보여 줍니다.</div>';
   }
 
+  /* ---------------- 추적관찰 (±5%) ---------------- */
+
+  function fmtBand(v) {
+    var n = num(v);
+    if (isNaN(n) || n <= 0) n = 5;
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function fmtAxis(v) {
+    var n = Math.round(v * 100) / 100;
+    return (n > 0 ? '+' : '') + n + '%';
+  }
+
+  function getTracking() {
+    if (S.data && S.data.tracking) return S.data.tracking;
+    return { asOfDate: null, bandPct: 5, maxTradingDays: 3, notice: '', items: [] };
+  }
+
+  function conditionText() {
+    var m = (S.data && S.data.meta) || {};
+    return m.conditionText || '(1,000억↑ & +17%↑) OR (700억↑ & +23%↑) OR (상한가 & 300억↑)';
+  }
+
+  function trackingRuleText(tr) {
+    return '선별 조건 충족 급등주 전용 · 급등 다음날부터 ' + tr.maxTradingDays + '거래일 · D0 종가 대비 ±' + fmtBand(tr.bandPct) + '% 이내';
+  }
+
+  function trackingRuleSub(tr) {
+    return '대상: ' + conditionText() + ' 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+' + tr.maxTradingDays + ' 정규장 종가가 D0 대비 ±' + fmtBand(tr.bandPct) + '% 이내면 유지';
+  }
+
+  function trackCounts(tr) {
+    var c = { inBand: 0, all: 0, wait: 0, evaluated: 0, d: {} };
+    for (var n = 1; n <= tr.maxTradingDays; n++) c.d[n] = 0;
+    for (var i = 0; i < tr.items.length; i++) {
+      var x = tr.items[i];
+      c.all++;
+      if (x.status === 'in') c.inBand++;
+      if (x.status === 'wait') c.wait++; else c.evaluated++;
+      if (c.d[x.dayOffset] != null) c.d[x.dayOffset]++;
+    }
+    return c;
+  }
+
+  function passesTrackFilter(x, filter) {
+    if (filter === 'inBand') return x.status === 'in';
+    if (filter === 'all') return true;
+    var m = /^d(\d+)$/.exec(String(filter || ''));
+    if (m) return x.dayOffset === Number(m[1]);
+    return true;
+  }
+
+  function trackNoticeText(tr) {
+    if (tr.notice) return tr.notice;
+    var pending = [];
+    for (var i = 0; i < tr.items.length; i++) {
+      if (tr.items[i].status === 'wait') pending.push(tr.items[i]);
+    }
+    if (!pending.length) return '';
+    var dates = [], offs = [];
+    for (var j = 0; j < pending.length; j++) {
+      var p = pending[j];
+      if (p.baseDate && dates.indexOf(p.baseDate) < 0) dates.push(p.baseDate);
+      if (offs.indexOf(p.dayOffset) < 0) offs.push(p.dayOffset);
+    }
+    offs.sort(function (a, b) { return a - b; });
+    var offTxt = offs.map(function (n) { return 'D+' + n; }).join('·');
+    var now = new Date();
+    var todayTxt = (now.getMonth() + 1) + '/' + now.getDate();
+    return '오늘(' + todayTxt + ') 16:15 장 마감 후부터 ' + dates.map(slashDate).join('·') +
+      ' 급등 ' + pending.length + '종목의 ' + offTxt + ' 추적이 자동 시작돼요!';
+  }
+
+  function renderTrackingRule() {
+    var tr = getTracking();
+    var main = $('trackRuleMain'), sub = $('trackRuleSub');
+    if (main) main.textContent = trackingRuleText(tr);
+    if (sub) sub.textContent = trackingRuleSub(tr);
+  }
+
+  function renderTrackSummary() {
+    var tr = getTracking();
+    var c = trackCounts(tr);
+    var asOf = tr.asOfDate;
+    if (!asOf) {
+      var days = (S.data && S.data.days) || [];
+      asOf = days.length ? days[0].date : null;
+    }
+    var tiles = [
+      ['기준 급등일', asOf ? dotDate(asOf) : '–', ''],
+      ['전체 추적', c.all + '종목', ''],
+      ['±' + fmtBand(tr.bandPct) + '% 이내', c.inBand + '종목', c.inBand > 0 ? 'ok' : 'muted'],
+      ['대기', c.wait + '종목', c.wait > 0 ? 'warn' : 'muted']
+    ];
+    $('trackSummary').innerHTML = tiles.map(function (t) {
+      return '<div class="ts-item"><span class="ts-k">' + esc(t[0]) + '</span><span class="ts-v ' + t[2] + '">' + esc(t[1]) + '</span></div>';
+    }).join('');
+
+    var notice = $('trackNotice');
+    var noticeText = c.wait > 0 ? trackNoticeText(tr) : '';
+    if (noticeText) {
+      notice.innerHTML = '<span class="tn-icon" aria-hidden="true">⏳</span><span>' + esc(noticeText) + '</span>';
+      notice.hidden = false;
+    } else {
+      notice.innerHTML = '';
+      notice.hidden = true;
+    }
+  }
+
+  function renderTrackChips() {
+    var tr = getTracking();
+    var c = trackCounts(tr);
+    var items = [
+      ['inBand', '±' + fmtBand(tr.bandPct) + '% 이내만', c.inBand],
+      ['all', '전체 추적 (D+1~' + tr.maxTradingDays + ')', c.all]
+    ];
+    for (var n = 1; n <= tr.maxTradingDays; n++) items.push(['d' + n, 'D+' + n, c.d[n] || 0]);
+    $('trackChips').innerHTML = items.map(function (it) {
+      return '<button type="button" class="chip' + (S.trackFilter === it[0] ? ' active' : '') +
+        '" data-track-filter="' + it[0] + '">' + esc(it[1]) +
+        '<span class="chip-count">' + it[2] + '</span></button>';
+    }).join('');
+  }
+
+  function trackCardHTML(x, tr) {
+    var band = tr.bandPct;
+    var open = !!S.trackExpanded[x.key];
+    var naverUrl = NAVER_ITEM_URL + encodeURIComponent(String(x.code || ''));
+
+    var statusBadge, pctHtml;
+    var dotCls = 'wait';
+    var pos = 50;
+    if (x.status === 'in' || x.status === 'out') {
+      statusBadge = x.status === 'in'
+        ? '<span class="badge t-in">±' + esc(fmtBand(band)) + '% 이내</span>'
+        : '<span class="badge t-out">이탈</span>';
+      pctHtml = '<span class="t-pct ' + pctClass(x.diffPct) + '">' + esc(fmtPct(x.diffPct)) + '</span>';
+      if (!isNaN(x.diffPct)) {
+        pos = 50 + (x.diffPct / band) * 25;
+        if (pos < 0) pos = 0;
+        if (pos > 100) pos = 100;
+        dotCls = x.status === 'in' ? '' : 'out';
+      }
+    } else {
+      statusBadge = '<span class="badge t-wait">대기</span>';
+      pctHtml = '<span class="t-pct wait">–</span>';
+    }
+
+    var curLabel = '현재(D+' + x.dayOffset + ')' + (x.currentDate ? ' ' + shortDotDate(x.currentDate) : '') + ' 종가';
+    var curVal = (x.status === 'wait' && isNaN(x.currentClose)) ? '–' : fmtClose(x.currentClose);
+    var gaugeTop = '<span>D0 종가 <b>' + esc(fmtClose(x.baseClose)) + '</b> 대비</span>' +
+      (x.status === 'wait' ? '<span>종가 반영 대기</span>' : '<span>±' + esc(fmtBand(band)) + '% 밴드</span>');
+
+    var kws = (x.keywords || []).map(function (k) {
+      return '<span class="tag">' + esc(k) + '</span>';
+    }).join('');
+
+    return '<article class="stock' + (open ? ' open' : '') + '" data-tkey="' + esc(x.key) + '">' +
+      '<div class="s-top">' +
+        '<div class="s-name-wrap">' +
+          '<span class="s-name">' + esc(x.name) + '</span>' +
+          '<span class="s-code">' + esc(x.code) + '</span>' +
+          (x.market ? '<span class="mkt-badge">' + esc(x.market) + '</span>' : '') +
+          '<span class="mkt-badge date-badge">D+' + esc(x.dayOffset) + '</span>' +
+        '</div>' +
+        pctHtml +
+      '</div>' +
+      '<div class="t-badges">' + statusBadge +
+        '<span class="badge d-offset">D0 ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 급등</span>' +
+      '</div>' +
+      '<div class="t-prices">' +
+        '<div class="t-price base"><span class="k">급등일(D0) ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 종가</span><span class="v">' + esc(fmtClose(x.baseClose)) + '</span></div>' +
+        '<div class="t-price cur"><span class="k">' + esc(curLabel) + '</span><span class="v">' + esc(curVal) + '</span></div>' +
+      '</div>' +
+      '<div class="t-gauge">' +
+        '<div class="t-gauge-top">' + gaugeTop + '</div>' +
+        '<div class="t-bar">' +
+          '<span class="t-zone" aria-hidden="true"></span>' +
+          '<span class="t-mid" aria-hidden="true"></span>' +
+          '<span class="t-dot' + (dotCls ? ' ' + dotCls : '') + '" style="left:' + pos.toFixed(1) + '%" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="t-axis" aria-hidden="true">' +
+          '<span class="edge-l">' + esc(fmtAxis(-2 * band)) + '</span>' +
+          '<span class="band" style="left:25%">' + esc(fmtAxis(-band)) + '</span>' +
+          '<span style="left:50%">0%</span>' +
+          '<span class="band" style="left:75%">' + esc(fmtAxis(band)) + '</span>' +
+          '<span class="edge-r">' + esc(fmtAxis(2 * band)) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="s-issue">' +
+        '<div class="s-issue-label">급등일 이슈</div>' +
+        '<p class="s-issue-text">' + esc(x.summary || '') + '</p>' +
+      '</div>' +
+      '<div class="s-meta"><span class="l-hint">' + (open ? '접기 ▴' : '탭해서 상세 · 네이버 증권 ▾') + '</span></div>' +
+      '<div class="s-desc">' +
+        (x.issue ? '<div class="l-desc-label">급등일 이슈 상세</div><p>' + esc(x.issue) + '</p>' : '') +
+        (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderTrackList() {
+    var tr = getTracking();
+    var c = trackCounts(tr);
+    var arr = [];
+    for (var i = 0; i < tr.items.length; i++) {
+      if (passesTrackFilter(tr.items[i], S.trackFilter)) arr.push(tr.items[i]);
+    }
+    $('trackResultCount').textContent = '총 ' + arr.length + '종목' + (arr.length !== c.all ? ' / 전체 ' + c.all + '건' : '');
+
+    var filterNote = S.trackFilter === 'inBand'
+      ? ('±' + fmtBand(tr.bandPct) + '% 이내만')
+      : (S.trackFilter === 'all' ? ('전체 추적 (D+1~' + tr.maxTradingDays + ')') : ('D+' + String(S.trackFilter).replace(/^d/, '')));
+    $('trackFilterNote').textContent = filterNote + ' · D0 기준 ' + (tr.asOfDate ? dotDate(tr.asOfDate) : '–');
+
+    var html = '';
+    for (var j = 0; j < arr.length; j++) html += trackCardHTML(arr[j], tr);
+    $('trackList').innerHTML = html;
+
+    var emptyEl = $('trackEmpty');
+    if (arr.length > 0) {
+      emptyEl.hidden = true;
+      emptyEl.innerHTML = '';
+      return;
+    }
+    var msg = '';
+    if (tr.items.length === 0) {
+      msg = '아직 추적 중인 급등주가 없어요.<br>선별 조건을 충족한 급등주가 나오면 다음 거래일부터 자동으로 추적이 시작됩니다.';
+    } else if (S.trackFilter === 'inBand') {
+      if (c.wait > 0) {
+        var nt = trackNoticeText(tr);
+        msg = '±' + esc(fmtBand(tr.bandPct)) + '% 이내로 확인된 종목이 아직 없어요.<br>' +
+          (nt ? esc(nt) : '정규장 종가가 반영되면 자동으로 표시됩니다.') +
+          '<br><span class="muted">‘전체 추적’에서 대기 중인 종목을 볼 수 있어요.</span>';
+      } else {
+        msg = '±' + esc(fmtBand(tr.bandPct)) + '% 이내를 유지한 종목이 없어요.<br><span class="muted">‘전체 추적’에서 이탈 종목을 볼 수 있어요.</span>';
+      }
+    } else if (S.trackFilter === 'all') {
+      msg = '추적 중인 종목이 없어요.';
+    } else {
+      msg = 'D+' + esc(String(S.trackFilter).replace(/^d/, '')) + ' 추적 중인 종목이 없어요.';
+    }
+    emptyEl.innerHTML = msg;
+    emptyEl.hidden = false;
+  }
+
+  function renderTracking() {
+    renderTrackingRule();
+    renderTrackSummary();
+    renderTrackChips();
+    renderTrackList();
+  }
+
   function renderAll() {
     renderHeader();
     renderDates();
@@ -1365,6 +1906,7 @@
     renderSort();
     updateAllPeriodBtn();
     renderList();
+    renderTracking();
     renderAbout();
     updateSourceStatus();
   }
@@ -1513,6 +2055,26 @@
       card.classList.toggle('open', nowOpen);
       var hint = card.querySelector('.l-hint');
       if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 이슈 자세히 · 네이버 증권 ▾';
+    });
+
+    $('trackChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip[data-track-filter]') : null;
+      if (!btn) return;
+      S.trackFilter = btn.getAttribute('data-track-filter') || 'inBand';
+      renderTrackChips();
+      renderTrackList();
+    });
+
+    $('trackList').addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
+      var card = e.target.closest ? e.target.closest('.stock') : null;
+      if (!card) return;
+      var key = card.getAttribute('data-tkey');
+      var nowOpen = !S.trackExpanded[key];
+      if (nowOpen) S.trackExpanded[key] = true; else delete S.trackExpanded[key];
+      card.classList.toggle('open', nowOpen);
+      var hint = card.querySelector('.l-hint');
+      if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 상세 · 네이버 증권 ▾';
     });
 
     var tabs = document.querySelectorAll('.tab');

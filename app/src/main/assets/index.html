@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>KRX 급등주 뷰어</title>
+<style>
+  :root {
+    --bg: #F5F3F0;
+    --surface: #FFFFFF;
+    --surface-2: #FAF8F6;
+    --text: #17110F;
+    --text-2: #5B4B45;
+    --muted: #8E7F79;
+    --line: #E9E1DC;
+    --line-2: #F1EBE7;
+    --accent: #DC2626;
+    --accent-2: #B91C1C;
+    --accent-soft: #FDECEC;
+    --up: #DC2626;
+    --up-bg: #FDECEC;
+    --down: #2563EB;
+    --down-bg: #E7EFFF;
+    --ok: #0C8A5F;
+    --ok-bg: #E3F6EE;
+    --warn: #A15C07;
+    --warn-bg: #FDF1DE;
+    --gray-bg: #EFEAE6;
+    --gray-fg: #63544E;
+    --shadow: 0 1px 2px rgba(23, 17, 15, .05), 0 8px 22px -14px rgba(23, 17, 15, .22);
+    --hero-1: #450A0A;
+    --hero-2: #C81E1E;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E0B0B;
+      --surface: #1A1514;
+      --surface-2: #211B19;
+      --text: #F6F1EF;
+      --text-2: #C9B9B3;
+      --muted: #93837D;
+      --line: #332A27;
+      --line-2: #291F1D;
+      --accent: #F87171;
+      --accent-2: #FCA5A5;
+      --accent-soft: #3A1A1A;
+      --up: #FF7C7C;
+      --up-bg: #3B1D1D;
+      --down: #7FB0FF;
+      --down-bg: #1A2C4F;
+      --ok: #4FD3A0;
+      --ok-bg: #123122;
+      --warn: #F5B35B;
+      --warn-bg: #34260F;
+      --gray-bg: #2B2321;
+      --gray-fg: #BCACA6;
+      --shadow: none;
+      --hero-1: #2A0606;
+      --hero-2: #7F1D1D;
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); font-weight: 400; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 5px; color: var(--text); }
+
+  /* ---------- Header ---------- */
+  .app-header {
+    background: linear-gradient(160deg, var(--hero-1) 0%, var(--hero-2) 100%);
+    color: #fff;
+    padding: calc(18px + env(safe-area-inset-top)) 18px 16px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 10px 30px -18px rgba(127, 29, 29, .6);
+  }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; max-width: 760px; margin: 0 auto; }
+  .title-wrap { min-width: 0; }
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: .02em;
+    color: rgba(255, 255, 255, .8);
+    margin-bottom: 4px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .app-title span {
+    display: inline-block;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 9px;
+    padding: 1px 8px 2px;
+    margin-left: 3px;
+    font-size: .88em;
+    vertical-align: 2px;
+  }
+  .header-stats { margin-top: 7px; font-size: 13px; color: rgba(255, 255, 255, .88); }
+  .header-stats b { color: #fff; font-weight: 700; }
+
+  .refresh-btn {
+    flex: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .3);
+    color: #fff;
+    border-radius: 999px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .refresh-btn:active { transform: scale(.96); background: rgba(255, 255, 255, .26); }
+  .refresh-btn:disabled { opacity: .65; cursor: default; }
+  .refresh-btn svg { flex: none; }
+  .refresh-btn.spinning svg, .big-btn.spinning svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .data-bar {
+    max-width: 760px;
+    margin: 12px auto 0;
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, .13);
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, .9);
+  }
+  .data-bar b { color: #fff; font-weight: 700; }
+  .data-bar .muted { color: rgba(255, 255, 255, .68); }
+  .live-dot {
+    flex: none; width: 7px; height: 7px; border-radius: 50%;
+    background: #7CF2B8;
+    box-shadow: 0 0 0 3px rgba(124, 242, 184, .22);
+  }
+  .source-status {
+    max-width: 760px;
+    margin: 7px auto 0;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, .72);
+    padding-left: 2px;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    max-width: 760px;
+    margin: 12px auto 0;
+    padding: 8px 16px;
+    background: var(--bg);
+  }
+  .tab {
+    flex: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 13px;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab .pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--gray-bg);
+    color: var(--gray-fg);
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 8px 18px -12px var(--accent);
+  }
+  .tab.active .pill { background: rgba(255, 255, 255, .22); color: #fff; }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ---------- Date chips & market bar ---------- */
+  .date-bar { margin-top: 4px; }
+  .date-chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 0 6px;
+    scrollbar-width: none;
+  }
+  .date-chips::-webkit-scrollbar { display: none; }
+  .date-chip .date-wd { font-weight: 600; opacity: .7; margin-left: 1px; }
+
+  .market-bar { margin-top: 2px; }
+  .mkt-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mkt-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 9px 11px;
+    box-shadow: var(--shadow);
+  }
+  .mkt-name { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .mkt-val { font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .mkt-chg { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .mkt-chg.up { color: var(--up); }
+  .mkt-chg.down { color: var(--down); }
+  .mkt-chg.flat { color: var(--muted); }
+  .mkt-summary {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-2);
+    box-shadow: var(--shadow);
+  }
+  .mkt-summary b { color: var(--text); font-weight: 800; }
+  .mkt-sum-label {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 1px 6px 2px;
+    margin-right: 3px;
+  }
+  .day-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  .cond-banner {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    margin-top: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 11px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-2);
+    font-size: 12px;
+  }
+  .cond-banner:active { opacity: .8; }
+  .cond-banner-label {
+    flex: none;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-size: 10.5px;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 1px 6px 2px;
+  }
+  .cond-banner-text {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .cond-banner-more { flex: none; color: var(--accent-2); font-weight: 700; font-size: 12px; }
+
+  /* ---------- Filters ---------- */
+  .filters { margin-top: 10px; }
+  .chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 0 6px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip-count { font-weight: 600; opacity: .72; }
+  .chip-count::before { content: "("; }
+  .chip-count::after { content: ")"; }
+  .chip.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .chip.active .chip-count { opacity: .82; }
+
+  .sort-row { margin-top: 4px; }
+  .sort-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 4px;
+  }
+  .sort-group button {
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .sort-group button.active {
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+
+  .search-row { display: flex; gap: 7px; margin-top: 8px; align-items: stretch; }
+  .search-wrap { position: relative; flex: 1; min-width: 0; }
+  .search-wrap svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 11px 40px 11px 38px;
+    font-size: 14px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  #searchInput::placeholder { color: var(--muted); }
+  #searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #searchInput::-webkit-search-cancel-button { display: none; }
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: var(--gray-bg);
+    color: var(--gray-fg);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .period-toggle {
+    flex: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 13px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .period-toggle.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .result-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 2px 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .result-line #resultCount { color: var(--text-2); font-weight: 700; font-size: 13px; flex: none; }
+  .result-line #activeFilterNote { text-align: right; }
+
+  /* ---------- Stock cards ---------- */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .stock {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 15px 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .stock.open { border-color: var(--accent); }
+  .s-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .s-name-wrap { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .s-name { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--text); line-height: 1.25; }
+  .s-code { font-size: 12px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mkt-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 1px 5px 2px;
+    background: var(--gray-bg);
+    color: var(--gray-fg);
+    align-self: center;
+  }
+  .date-badge { background: var(--accent-soft); color: var(--accent-2); }
+  .s-pct {
+    flex: none;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .s-pct.up { color: var(--up); }
+  .s-pct.down { color: var(--down); }
+  .s-pct.flat { color: var(--text-2); }
+
+  .s-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .badge {
+    display: inline-flex; align-items: center;
+    border-radius: 7px;
+    padding: 2px 7px 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    flex: none;
+  }
+  .cond-a { background: var(--up-bg); color: var(--up); }
+  .cond-b { background: var(--warn-bg); color: var(--warn); }
+  .badge.special { background: var(--ok-bg); color: var(--ok); }
+
+  .s-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+  }
+  .s-price { font-size: 17px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .s-price .lbl, .s-value .lbl { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 4px; letter-spacing: 0; }
+  .s-value { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .s-value b { font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .s-issue {
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    padding: 9px 10px 10px;
+  }
+  .s-issue-label { font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: var(--accent-2); margin-bottom: 2px; }
+  .s-issue-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); font-weight: 500; }
+
+  .s-meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .l-hint { color: var(--accent-2); font-weight: 600; white-space: nowrap; }
+  .s-desc {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .stock.open .s-desc { display: block; }
+  .l-desc-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; margin-bottom: 4px; }
+  .s-desc p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .tag {
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    color: var(--text-2);
+    border-radius: 8px;
+    padding: 2px 7px 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .naver-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 11px;
+    text-decoration: none;
+    background: #03C75A;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .naver-btn:active { opacity: .85; }
+
+  /* ---------- Day groups (전체 기간) ---------- */
+  .day-head { margin: 14px 2px 8px; }
+  .day-head:first-child { margin-top: 2px; }
+  .day-head-title { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .day-head-title .muted { font-size: 12.5px; font-weight: 600; }
+  .day-head-market { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 12px; color: var(--text-2); }
+  .day-head-market b { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .day-head-market i { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .day-head-market i.up { color: var(--up); }
+  .day-head-market i.down { color: var(--down); }
+  .day-head-market i.flat { color: var(--muted); }
+  .day-note-inline { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .day-group-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 36px 12px;
+    line-height: 1.7;
+  }
+
+  /* ---------- About tab ---------- */
+  .sec-title {
+    display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    margin: 18px 2px 9px;
+  }
+  .sec-title:first-child { margin-top: 6px; }
+  .sec-title .muted { font-size: 12px; font-weight: 500; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .formula-card { padding: 14px 14px 12px; }
+  .formula-label { font-size: 11px; font-weight: 800; color: var(--accent-2); letter-spacing: .03em; margin-bottom: 6px; }
+  .formula {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--text);
+    background: var(--accent-soft);
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    padding: 10px 11px;
+    line-height: 1.45;
+  }
+  .formula-row { display: flex; gap: 8px; margin-top: 9px; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .formula-row .badge { align-self: flex-start; margin-top: 1px; }
+  .formula-row b { color: var(--text); font-weight: 700; }
+  .formula-foot { margin-top: 9px; font-size: 11.5px; color: var(--muted); }
+
+  .market-card { padding: 4px 14px; margin-top: 2px; }
+  .info-row {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-2);
+    font-size: 13px;
+  }
+  .info-row:last-of-type { border-bottom: 0; }
+  .info-k { flex: none; width: 74px; color: var(--muted); font-weight: 600; font-size: 12px; padding-top: 1px; }
+  .info-v { color: var(--text); font-weight: 600; min-width: 0; line-height: 1.5; }
+  .info-v .muted { font-weight: 400; }
+  .info-note { padding: 9px 0 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .info-time {
+    padding: 11px 0 12px;
+    margin-top: 2px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .info-time b { color: var(--text); }
+  .url-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 500; word-break: break-all; color: var(--text-2); }
+
+  .link-buttons { display: grid; gap: 9px; margin-top: 10px; }
+  .big-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: 14px 15px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -14px var(--accent);
+  }
+  .big-btn:active { opacity: .85; }
+  .big-btn:disabled { opacity: .65; }
+  .ext-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+  }
+  .ext-btn::after { content: "↗"; color: var(--muted); font-weight: 700; }
+  .ext-btn:active { opacity: .8; }
+  .footnote { font-size: 11.5px; color: var(--muted); margin: 9px 3px 0; line-height: 1.6; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    max-width: min(88vw, 460px);
+    background: #1B1311;
+    color: #fff;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s, transform .2s, visibility .2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .toast.ok { background: #0C8A5F; }
+  .toast.warn { background: #92400E; }
+  .toast.info { background: #7F1D1D; }
+
+  @media (min-width: 640px) {
+    .mkt-row { grid-template-columns: 1fr 1fr; }
+    .link-buttons { grid-template-columns: 1fr 1fr; }
+    .link-buttons .footnote { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="title-wrap">
+      <div class="eyebrow">KRX 정규장 09:00~15:30 · NXT·시간외 제외</div>
+      <h1 class="app-title">KRX 급등주 <span>뷰어</span></h1>
+      <div class="header-stats">거래일 <b id="hdrDays">–</b>일 · 최신 <b id="hdrLatest">–</b> · 종목 <b id="hdrCount">–</b>개</div>
+    </div>
+    <button id="refreshBtn" class="refresh-btn" type="button" aria-label="새로고침">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <polyline points="21 3 21 9 15 9"/>
+      </svg>
+      <span class="btn-label">새로고침</span>
+    </button>
+  </div>
+  <div class="data-bar">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span>데이터 기준 시각: <b id="dataTime">–</b> <span class="muted">(<span id="sessionText">KRX 정규장 09:00~15:30</span>)</span></span>
+  </div>
+  <div class="source-status" id="sourceStatus">내장 데이터 표시 중</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" type="button" role="tab" data-tab="gainers">급등주 <span class="pill" id="tabGainersCount">–</span></button>
+  <button class="tab" type="button" role="tab" data-tab="about">조건·안내</button>
+</nav>
+
+<main>
+  <!-- ================= 급등주 탭 ================= -->
+  <section id="tab-gainers" class="tab-panel active" aria-label="급등주 목록">
+    <div class="date-bar">
+      <div class="date-chips" id="dateChips"></div>
+    </div>
+
+    <div class="market-bar" id="marketBar"></div>
+    <div class="day-note" id="dayNote" hidden></div>
+
+    <button class="cond-banner" id="condBanner" type="button" aria-label="선별 조건 안내 보기">
+      <span class="cond-banner-label">선별 조건</span>
+      <span class="cond-banner-text" id="condBannerText">(A: 1,000억↑ &amp; +17%↑) OR (B: 700억↑ &amp; +23%↑)</span>
+      <span class="cond-banner-more">안내 ›</span>
+    </button>
+
+    <div class="filters">
+      <div class="chips" id="filterChips"></div>
+      <div class="sort-row">
+        <div class="sort-group" id="sortGroup" role="group" aria-label="정렬">
+          <button type="button" data-sort="change_desc" class="active">등락률순</button>
+          <button type="button" data-sort="value_desc">거래대금순</button>
+        </div>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="종목명 · 코드 · 이슈 키워드 (예: 우주항공, 273940)" aria-label="종목 검색">
+          <button id="clearSearch" class="clear-btn" type="button" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <button id="allPeriodBtn" class="period-toggle" type="button" aria-pressed="false">전체 기간</button>
+      </div>
+      <div class="result-line">
+        <span id="resultCount">–</span>
+        <span id="activeFilterNote"></span>
+      </div>
+    </div>
+
+    <div id="cardList" class="list"></div>
+    <div id="emptyState" class="empty" hidden>조건에 맞는 종목이 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>
+  </section>
+
+  <!-- ================= 조건·안내 탭 ================= -->
+  <section id="tab-about" class="tab-panel" aria-label="조건과 데이터 안내">
+    <h2 class="sec-title">선별 조건 <span class="muted">KRX 정규장 09:00~15:30 기준</span></h2>
+    <div class="card formula-card">
+      <div class="formula-label">조건식 (둘 중 하나라도 만족)</div>
+      <div class="formula" id="formulaText">(A: 1,000억↑ &amp; +17%↑) OR (B: 700억↑ &amp; +23%↑)</div>
+      <div class="formula-row" id="condARow"></div>
+      <div class="formula-row" id="condBRow"></div>
+      <div class="formula-foot">※ 대체거래소(NXT) 프리·애프터마켓 및 시간외 단일가 수치는 제외합니다.</div>
+    </div>
+
+    <h2 class="sec-title">기준 · 대상</h2>
+    <div class="card market-card" id="aboutInfo"></div>
+
+    <h2 class="sec-title">영웅문4 [0150] 조건검색식</h2>
+    <div class="card market-card" id="heroInfo"></div>
+
+    <h2 class="sec-title">데이터 · 새로고침</h2>
+    <div class="card market-card" id="dataInfo"></div>
+    <div class="link-buttons">
+      <button id="refreshBtn2" class="big-btn" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span class="btn-label">최신 데이터 새로고침 (GitHub)</span>
+      </button>
+      <a class="ext-btn" href="https://github.com/blissjun2-lab/krx-gainers-viewer/blob/main/data/gainers.json">GitHub 데이터 파일 열기</a>
+    </div>
+    <p class="footnote">※ 공개된 정규장 마감 집계·공시·보도 기준 요약이며 투자 권유가 아닙니다. 새로고침은 GitHub의 <b>data/gainers.json</b>을 내려받아 앱 재설치 없이 최신 거래일을 추가로 보여 줍니다. 네트워크가 없거나 실패하면 내장 데이터를 그대로 표시합니다.</p>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="gainers.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var RAW_URL = 'https://raw.githubusercontent.com/blissjun2-lab/krx-gainers-viewer/main/data/gainers.json';
+  var NAVER_ITEM_URL = 'https://finance.naver.com/item/main.naver?code=';
+  var NETWORK_TIMEOUT_MS = 8000;
+
+  var S = {
+    data: null,
+    source: 'none',      // 'bundled' | 'live' | 'fallback' | 'none'
+    date: null,
+    datePicked: false,   // 사용자가 날짜 칩을 직접 골랐는지 (새로고침 시 최신 거래일로 이동할지 판단)
+    filter: 'all',       // 'all' | 'condA' | 'condB' | 'special'
+    sort: 'change_desc', // 'change_desc' | 'value_desc'
+    query: '',
+    allPeriod: false,
+    expanded: {},
+    busy: false
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function num(v) {
+    if (v === null || v === undefined || v === '') return NaN;
+    var n = Number(v);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function fmtEok(v) {
+    var n = num(v);
+    if (isNaN(n)) return '-';
+    n = Math.round(n);
+    if (n >= 10000) {
+      var jo = Math.floor(n / 10000);
+      var rem = n % 10000;
+      return jo.toLocaleString('ko-KR') + '조' + (rem ? ' ' + rem.toLocaleString('ko-KR') + '억' : '');
+    }
+    return n.toLocaleString('ko-KR') + '억';
+  }
+
+  function fmtClose(v) {
+    var n = num(v);
+    if (isNaN(n)) return '-';
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  }
+
+  function fmtPct(v) {
+    var n = num(v);
+    if (isNaN(n)) return '-';
+    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  function pctClass(v) {
+    var n = num(v);
+    if (isNaN(n) || n === 0) return 'flat';
+    return n > 0 ? 'up' : 'down';
+  }
+
+  function mktClass(chg) {
+    var s = String(chg == null ? '' : chg).trim();
+    if (s.indexOf('-') === 0 || s.indexOf('\u2212') === 0 || s.indexOf('\u25BC') === 0) return 'down';
+    if (s.indexOf('+') === 0 || s.indexOf('\u25B2') === 0) return 'up';
+    var n = parseFloat(s);
+    if (isNaN(n) || n === 0) return 'flat';
+    return n > 0 ? 'up' : 'down';
+  }
+
+  function dotDate(s) { return String(s || '').replace(/-/g, '.'); }
+
+  function shortDotDate(s) {
+    var p = String(s || '').split('-');
+    return p.length === 3 ? p[1] + '.' + p[2] : String(s || '');
+  }
+
+  function dayLabel(day) {
+    if (!day) return '-';
+    return dotDate(day.date) + (day.weekday ? ' (' + day.weekday + ')' : '');
+  }
+
+  var toastTimer = null;
+  function showToast(msg, kind, ms) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show ' + (kind || '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast ' + (kind || ''); }, ms || 2200);
+  }
+
+  function setRefreshUI(on) {
+    var ids = ['refreshBtn', 'refreshBtn2'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = $(ids[i]);
+      if (!b) continue;
+      b.classList.toggle('spinning', !!on);
+      b.disabled = !!on;
+      var label = b.querySelector('.btn-label');
+      if (label) {
+        if (ids[i] === 'refreshBtn') label.textContent = on ? '확인 중' : '새로고침';
+        else label.textContent = on ? '최신 데이터 확인 중…' : '최신 데이터 새로고침 (GitHub)';
+      }
+    }
+  }
+
+  function updateSourceStatus() {
+    var node = $('sourceStatus');
+    if (!node) return;
+    var text;
+    if (S.source === 'live') {
+      var now = new Date();
+      var hh = ('0' + now.getHours()).slice(-2);
+      var mm = ('0' + now.getMinutes()).slice(-2);
+      text = 'GitHub 최신 데이터 반영됨 · ' + hh + ':' + mm + ' 새로고침';
+    } else if (S.source === 'fallback') {
+      text = '내장 데이터 표시 중 · 최신 데이터 연결 실패(오프라인)';
+    } else if (S.source === 'bundled') {
+      text = '내장 데이터 표시 중';
+    } else {
+      text = '';
+    }
+    node.textContent = text;
+  }
+
+  /* ---------------- 조건 판정 ---------------- */
+
+  function rules() {
+    var m = (S.data && S.data.meta) || {};
+    var a = m.condA || {};
+    var b = m.condB || {};
+    var av = num(a.minValueEok), ac = num(a.minChangePct);
+    var bv = num(b.minValueEok), bc = num(b.minChangePct);
+    return {
+      a: {
+        label: a.label || '1,000억↑ & +17%↑',
+        minValueEok: isNaN(av) ? 1000 : av,
+        minChangePct: isNaN(ac) ? 17 : ac
+      },
+      b: {
+        label: b.label || '700억↑ & +23%↑',
+        minValueEok: isNaN(bv) ? 700 : bv,
+        minChangePct: isNaN(bc) ? 23 : bc
+      }
+    };
+  }
+
+  function meetsA(x) {
+    var r = rules();
+    return num(x.valueEok) >= r.a.minValueEok && num(x.changePct) >= r.a.minChangePct;
+  }
+
+  function meetsB(x) {
+    var r = rules();
+    return num(x.valueEok) >= r.b.minValueEok && num(x.changePct) >= r.b.minChangePct;
+  }
+
+  function isSpecial(x) { return !!x.upperLimit || !!x.newListing; }
+
+  /* ---------------- 데이터 정리 ---------------- */
+
+  function normalize(data) {
+    if (!data || !Array.isArray(data.days)) return null;
+    var days = [];
+    for (var i = 0; i < data.days.length; i++) {
+      var d = data.days[i];
+      if (!d || !d.date || !Array.isArray(d.items)) continue;
+      days.push(d);
+    }
+    if (!days.length) return null;
+    days.sort(function (a, b) {
+      var sa = String(a.date), sb = String(b.date);
+      if (sa < sb) return 1;
+      if (sa > sb) return -1;
+      return 0;
+    });
+    data.days = days;
+    return data;
+  }
+
+  function totalItems(data) {
+    var n = 0;
+    var days = (data && data.days) || [];
+    for (var i = 0; i < days.length; i++) n += (days[i].items || []).length;
+    return n;
+  }
+
+  function findDay(date) {
+    var days = (S.data && S.data.days) || [];
+    for (var i = 0; i < days.length; i++) {
+      if (days[i].date === date) return days[i];
+    }
+    return null;
+  }
+
+  function currentDay() {
+    var days = (S.data && S.data.days) || [];
+    if (!days.length) return null;
+    return findDay(S.date) || days[0];
+  }
+
+  function scopeDays() {
+    var days = (S.data && S.data.days) || [];
+    if (S.allPeriod) return days;
+    var d = currentDay();
+    return d ? [d] : [];
+  }
+
+  /* ---------------- 필터 / 검색 / 정렬 ---------------- */
+
+  function scopeCounts() {
+    var c = { all: 0, condA: 0, condB: 0, special: 0 };
+    var days = scopeDays();
+    for (var i = 0; i < days.length; i++) {
+      var items = days[i].items || [];
+      for (var j = 0; j < items.length; j++) {
+        var x = items[j];
+        c.all++;
+        if (meetsA(x)) c.condA++;
+        if (meetsB(x)) c.condB++;
+        if (isSpecial(x)) c.special++;
+      }
+    }
+    return c;
+  }
+
+  function passesFilter(x) {
+    if (S.filter === 'condA') return meetsA(x);
+    if (S.filter === 'condB') return meetsB(x);
+    if (S.filter === 'special') return isSpecial(x);
+    return true;
+  }
+
+  function normQuery(q) {
+    return String(q || '').trim().toLowerCase().replace(/\s+/g, '');
+  }
+
+  function passesQuery(x, q) {
+    if (!q) return true;
+    var hay = [
+      x.name, x.code, x.market, x.summary, x.issue,
+      (x.keywords || []).join(' '),
+      x.upperLimit ? '상한가' : '',
+      x.newListing ? '신규상장 상장 첫날' : ''
+    ].join(' ').toLowerCase().replace(/\s+/g, '');
+    return hay.indexOf(q) >= 0;
+  }
+
+  function compareItems(a, b) {
+    var v;
+    if (S.sort === 'value_desc') {
+      v = num(b.valueEok) - num(a.valueEok);
+      if (v) return v;
+      v = num(b.changePct) - num(a.changePct);
+      if (v) return v;
+    } else {
+      v = num(b.changePct) - num(a.changePct);
+      if (v) return v;
+      v = num(b.valueEok) - num(a.valueEok);
+      if (v) return v;
+    }
+    return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+  }
+
+  function filterLabel() {
+    var r = rules();
+    if (S.filter === 'condA') return r.a.label;
+    if (S.filter === 'condB') return r.b.label;
+    if (S.filter === 'special') return '상한가·신규상장';
+    return '전체';
+  }
+
+  function filteredGroups() {
+    var q = normQuery(S.query);
+    var days = scopeDays();
+    var groups = [];
+    for (var i = 0; i < days.length; i++) {
+      var day = days[i];
+      var items = day.items || [];
+      var arr = [];
+      for (var j = 0; j < items.length; j++) {
+        if (passesFilter(items[j]) && passesQuery(items[j], q)) arr.push(items[j]);
+      }
+      arr.sort(compareItems);
+      if (arr.length) groups.push({ day: day, items: arr });
+    }
+    return groups;
+  }
+
+  /* ---------------- 렌더링 ---------------- */
+
+  function renderHeader() {
+    var d = S.data;
+    if (!d) return;
+    var m = d.meta || {};
+    var days = d.days || [];
+    var latest = days[0];
+    var count = totalItems(d);
+
+    $('hdrDays').textContent = days.length;
+    $('hdrLatest').textContent = latest ? dayLabel(latest) : '-';
+    $('hdrCount').textContent = count;
+    $('dataTime').textContent = m.dataTime || '-';
+    if (m.sessionShort) $('sessionText').textContent = m.sessionShort;
+    $('tabGainersCount').textContent = count;
+    document.title = m.appName || 'KRX 급등주 뷰어';
+  }
+
+  function renderDates() {
+    var days = (S.data && S.data.days) || [];
+    $('dateChips').innerHTML = days.map(function (d) {
+      var active = (!S.allPeriod && d.date === S.date);
+      return '<button type="button" class="chip date-chip' + (active ? ' active' : '') +
+        '" data-date="' + esc(d.date) + '">' + esc(dotDate(d.date)) +
+        ' <span class="date-wd">' + esc(d.weekday || '') + '</span>' +
+        '<span class="chip-count">' + (d.items || []).length + '</span></button>';
+    }).join('');
+  }
+
+  function marketCell(name, value, change) {
+    var cls = mktClass(change);
+    return '<div class="mkt-item">' +
+      '<span class="mkt-name">' + esc(name) + '</span>' +
+      '<b class="mkt-val">' + esc(value || '-') + '</b>' +
+      '<span class="mkt-chg ' + cls + '">' + esc(change || '') + '</span>' +
+    '</div>';
+  }
+
+  function renderMarketBar() {
+    var bar = $('marketBar');
+    var note = $('dayNote');
+    if (!S.data) { bar.innerHTML = ''; note.hidden = true; return; }
+
+    if (S.allPeriod) {
+      var days = S.data.days || [];
+      var first = days[days.length - 1], last = days[0];
+      bar.innerHTML = '<div class="mkt-summary"><span class="mkt-sum-label">전체 기간</span> ' +
+        '<b>' + esc(days.length) + '거래일</b> · <b>' + esc(totalItems(S.data)) + '종목</b> ' +
+        '<span class="muted">(' + esc(dotDate(first.date)) + ' ~ ' + esc(dotDate(last.date)) + ')</span></div>';
+      note.hidden = true;
+      return;
+    }
+
+    var day = currentDay();
+    if (!day) { bar.innerHTML = ''; note.hidden = true; return; }
+
+    var mk = day.market || {};
+    var html = '';
+    if (mk.kospi != null || mk.kosdaq != null) {
+      html = '<div class="mkt-row">' +
+        (mk.kospi != null ? marketCell('코스피', mk.kospi, mk.kospi_change) : '') +
+        (mk.kosdaq != null ? marketCell('코스닥', mk.kosdaq, mk.kosdaq_change) : '') +
+      '</div>';
+    }
+    bar.innerHTML = html;
+
+    if (day.note) {
+      note.textContent = '※ ' + day.note;
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+  }
+
+  function renderCondBanner() {
+    var m = (S.data && S.data.meta) || {};
+    var text = m.conditionText || '(A: 1,000억↑ & +17%↑) OR (B: 700억↑ & +23%↑)';
+    $('condBannerText').textContent = text;
+  }
+
+  function renderFilterChips() {
+    var c = scopeCounts();
+    var r = rules();
+    var items = [
+      ['all', '전체', c.all],
+      ['condA', r.a.label, c.condA],
+      ['condB', r.b.label, c.condB],
+      ['special', '상한가·신규상장', c.special]
+    ];
+    $('filterChips').innerHTML = items.map(function (it) {
+      return '<button type="button" class="chip' + (S.filter === it[0] ? ' active' : '') +
+        '" data-filter="' + it[0] + '">' + esc(it[1]) +
+        '<span class="chip-count">' + it[2] + '</span></button>';
+    }).join('');
+  }
+
+  function renderSort() {
+    var btns = $('sortGroup').querySelectorAll('button[data-sort]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-sort') === S.sort);
+    }
+  }
+
+  function updateAllPeriodBtn() {
+    var b = $('allPeriodBtn');
+    if (!b) return;
+    b.classList.toggle('active', !!S.allPeriod);
+    b.setAttribute('aria-pressed', S.allPeriod ? 'true' : 'false');
+    b.textContent = S.allPeriod ? '전체 기간 ✓' : '전체 기간';
+  }
+
+  function cardHTML(x, day, showDate) {
+    var key = day.date + ':' + x.code;
+    var open = !!S.expanded[key];
+    var r = rules();
+
+    var badges = '';
+    if (meetsA(x)) badges += '<span class="badge cond-a">조건A · ' + esc(r.a.label) + '</span>';
+    if (meetsB(x)) badges += '<span class="badge cond-b">조건B · ' + esc(r.b.label) + '</span>';
+    if (x.upperLimit) badges += '<span class="badge special">상한가</span>';
+    if (x.newListing) badges += '<span class="badge special">상장 첫날</span>';
+
+    var naverUrl = NAVER_ITEM_URL + encodeURIComponent(String(x.code || ''));
+    var kws = (x.keywords || []).map(function (k) {
+      return '<span class="tag">' + esc(k) + '</span>';
+    }).join('');
+
+    return '<article class="stock' + (open ? ' open' : '') + '" data-key="' + esc(key) + '">' +
+      '<div class="s-top">' +
+        '<div class="s-name-wrap">' +
+          '<span class="s-name">' + esc(x.name) + '</span>' +
+          '<span class="s-code">' + esc(x.code) + '</span>' +
+          (x.market ? '<span class="mkt-badge">' + esc(x.market) + '</span>' : '') +
+          (showDate ? '<span class="mkt-badge date-badge">' + esc(shortDotDate(day.date)) + '</span>' : '') +
+        '</div>' +
+        '<span class="s-pct ' + pctClass(x.changePct) + '">' + esc(fmtPct(x.changePct)) + '</span>' +
+      '</div>' +
+      '<div class="s-badges">' + badges + '</div>' +
+      '<div class="s-price-row">' +
+        '<div class="s-price"><span class="lbl">종가</span>' + esc(fmtClose(x.close)) + '</div>' +
+        '<div class="s-value"><span class="lbl">거래대금</span><b>' + esc(x.valueNote || fmtEok(x.valueEok)) + '</b></div>' +
+      '</div>' +
+      '<div class="s-issue">' +
+        '<div class="s-issue-label">오른 이슈</div>' +
+        '<p class="s-issue-text">' + esc(x.summary || '') + '</p>' +
+      '</div>' +
+      '<div class="s-meta"><span class="l-hint">' + (open ? '접기 ▴' : '탭해서 이슈 자세히 · 네이버 증권 ▾') + '</span></div>' +
+      '<div class="s-desc">' +
+        '<div class="l-desc-label">이슈 상세</div>' +
+        '<p>' + esc(x.issue || '') + '</p>' +
+        (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function dayHeadHTML(day) {
+    var mk = day.market || {};
+    var mkHtml = '';
+    if (mk.kospi != null || mk.kosdaq != null) {
+      mkHtml = '<div class="day-head-market">' +
+        (mk.kospi != null ? '<span>코스피 <b>' + esc(mk.kospi) + '</b> <i class="' + mktClass(mk.kospi_change) + '">' + esc(mk.kospi_change || '') + '</i></span>' : '') +
+        (mk.kosdaq != null ? '<span>코스닥 <b>' + esc(mk.kosdaq) + '</b> <i class="' + mktClass(mk.kosdaq_change) + '">' + esc(mk.kosdaq_change || '') + '</i></span>' : '') +
+      '</div>';
+    }
+    return '<div class="day-head">' +
+      '<div class="day-head-title">' + esc(dotDate(day.date)) + ' <span class="muted">(' + esc(day.weekday || '') + ')</span></div>' +
+      mkHtml +
+      (day.note ? '<div class="day-note-inline">※ ' + esc(day.note) + '</div>' : '') +
+    '</div>';
+  }
+
+  function renderList() {
+    if (!S.data) return;
+    var groups = filteredGroups();
+    var shown = 0;
+    for (var i = 0; i < groups.length; i++) shown += groups[i].items.length;
+
+    var scopeTotal = 0;
+    var scope = scopeDays();
+    for (var s = 0; s < scope.length; s++) scopeTotal += (scope[s].items || []).length;
+
+    var q = String(S.query || '').trim();
+    $('resultCount').textContent = '총 ' + shown + '종목' + (shown !== scopeTotal ? ' / 전체 ' + scopeTotal + '종목' : '');
+
+    var parts = [];
+    parts.push(S.allPeriod ? ('전체 기간 ' + ((S.data.days || []).length) + '거래일') : dayLabel(currentDay()));
+    parts.push(filterLabel());
+    parts.push(S.sort === 'value_desc' ? '거래대금순' : '등락률순');
+    if (q) parts.push('"' + q + '" 검색');
+    $('activeFilterNote').textContent = parts.join(' · ');
+
+    var html = '';
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g];
+      if (S.allPeriod) {
+        html += dayHeadHTML(grp.day);
+        html += '<div class="day-group-list">';
+        for (var k = 0; k < grp.items.length; k++) html += cardHTML(grp.items[k], grp.day, true);
+        html += '</div>';
+      } else {
+        for (var m = 0; m < grp.items.length; m++) html += cardHTML(grp.items[m], grp.day, false);
+      }
+    }
+    $('cardList').innerHTML = html;
+    $('emptyState').hidden = shown !== 0;
+  }
+
+  function infoRow(k, vHtml) {
+    return '<div class="info-row"><span class="info-k">' + esc(k) + '</span><span class="info-v">' + vHtml + '</span></div>';
+  }
+
+  function renderAbout() {
+    var d = S.data;
+    if (!d) return;
+    var m = d.meta || {};
+    var r = rules();
+
+    $('formulaText').textContent = m.conditionText || ('(A: ' + r.a.label + ') OR (B: ' + r.b.label + ')');
+    $('condARow').innerHTML = '<span class="badge cond-a">A</span><span>거래대금 <b>' +
+      esc(r.a.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> AND 전일 종가 대비 <b>+' +
+      esc(r.a.minChangePct) + '% 이상</b></span>';
+    $('condBRow').innerHTML = '<span class="badge cond-b">B</span><span>거래대금 <b>' +
+      esc(r.b.minValueEok.toLocaleString('ko-KR')) + '억 원 이상</b> AND 전일 종가 대비 <b>+' +
+      esc(r.b.minChangePct) + '% 이상</b></span>';
+
+    $('aboutInfo').innerHTML =
+      infoRow('기준 세션', esc(m.session || 'KRX 정규장 09:00~15:30 (NXT 프리·애프터마켓, 시간외 단일가 제외)')) +
+      infoRow('대상 종목', esc(m.universe || '코스피·코스닥 보통주 (ETF·ETN·스팩·우선주·관리종목 제외, 신규 상장 첫날 포함)')) +
+      infoRow('등락률', esc(m.changeBasis || '전일 종가 대비 정규장 종가 등락률')) +
+      infoRow('거래대금', esc(m.valueBasis || 'KRX 정규장(09:00~15:30) 체결 거래대금')) +
+      infoRow('오른 이슈', esc(m.issueBasis || '당일 공시·뉴스·테마'));
+
+    var hero = Array.isArray(m.hero) ? m.hero : [];
+    var heroHtml = infoRow('조합식', '<code class="mono">' + esc(m.heroFormula || '(A and B) or (C and D)') + '</code> <span class="muted">(괄호 필수)</span>');
+    for (var i = 0; i < hero.length; i++) {
+      heroHtml += '<div class="info-row"><span class="info-k">' + esc(hero[i].key) + '</span><span class="info-v">' + esc(hero[i].text) + '</span></div>';
+    }
+    if (m.heroNote) heroHtml += '<div class="info-note">※ ' + esc(m.heroNote) + '</div>';
+    $('heroInfo').innerHTML = heroHtml;
+
+    var days = d.days || [];
+    var first = days[days.length - 1], last = days[0];
+    var range = (first && last) ? (dotDate(first.date) + (first.date === last.date ? '' : ' ~ ' + dotDate(last.date))) : '-';
+    var rawUrl = m.rawDataUrl || RAW_URL;
+
+    $('dataInfo').innerHTML =
+      infoRow('최신 거래일', esc(last ? dayLabel(last) : '-')) +
+      infoRow('데이터 기준', esc(m.dataTime || '-')) +
+      infoRow('보관 거래일', esc(days.length) + '일 <span class="muted">(' + esc(range) + ')</span>') +
+      infoRow('전체 종목', esc(totalItems(d)) + '종목') +
+      infoRow('데이터 주소', '<span class="url-text">' + esc(rawUrl) + '</span>') +
+      '<div class="info-time">새로고침 버튼을 누르면 GitHub의 <b>data/gainers.json</b>을 내려받아 앱 재설치 없이 최신 거래일을 표시합니다. 실패하면 내장 데이터를 그대로 보여 줍니다.</div>';
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderDates();
+    renderMarketBar();
+    renderCondBanner();
+    renderFilterChips();
+    renderSort();
+    updateAllPeriodBtn();
+    renderList();
+    renderAbout();
+    updateSourceStatus();
+  }
+
+  /* ---------------- 데이터 로딩 / 새로고침 ---------------- */
+
+  function loadBundled() {
+    if (window.__BUNDLED_GAINERS__ && Array.isArray(window.__BUNDLED_GAINERS__.days)) {
+      return Promise.resolve(window.__BUNDLED_GAINERS__);
+    }
+    return fetch('gainers.json', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  function refresh(manual) {
+    if (S.busy) return Promise.resolve();
+    S.busy = true;
+    setRefreshUI(true);
+    if (manual) showToast('최신 데이터를 확인하는 중…', 'info', 1500);
+
+    var url = (S.data && S.data.meta && S.data.meta.rawDataUrl) || RAW_URL;
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, NETWORK_TIMEOUT_MS) : null;
+
+    var requestUrl = url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+
+    return fetch(requestUrl, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (json) {
+      var norm = normalize(json);
+      if (!norm) throw new Error('데이터 형식 오류');
+      S.data = norm;
+      S.source = 'live';
+      if (!S.datePicked || !findDay(S.date)) S.date = norm.days[0].date;
+      renderAll();
+      if (manual) {
+        var latest = norm.days[0];
+        showToast('최신 데이터로 업데이트했습니다 (' + dotDate(latest.date) + ' · ' + totalItems(norm) + '종목)', 'ok', 2600);
+      }
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      if (!S.data) {
+        if (manual) showToast('데이터를 불러오지 못했습니다', 'warn', 2500);
+        return;
+      }
+      if (S.source !== 'live') S.source = 'fallback';
+      updateSourceStatus();
+      if (manual) {
+        if (S.source === 'live') {
+          showToast('최신 데이터 확인 실패 — 현재 표시 중인 데이터를 유지합니다', 'warn', 2600);
+        } else {
+          showToast('최신 데이터를 불러오지 못해 내장 데이터를 표시합니다', 'warn', 2600);
+        }
+      }
+    }).then(function () {
+      S.busy = false;
+      setRefreshUI(false);
+    });
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+
+  function switchTab(tabName) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === tabName);
+    }
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var k = 0; k < panels.length; k++) {
+      panels[k].classList.toggle('active', panels[k].id === 'tab-' + tabName);
+    }
+  }
+
+  function bindEvents() {
+    $('refreshBtn').addEventListener('click', function () { refresh(true); });
+    $('refreshBtn2').addEventListener('click', function () { refresh(true); });
+
+    $('dateChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip[data-date]') : null;
+      if (!btn) return;
+      S.date = btn.getAttribute('data-date');
+      S.datePicked = true;
+      S.allPeriod = false;
+      renderAll();
+    });
+
+    $('filterChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip') : null;
+      if (!btn) return;
+      S.filter = btn.getAttribute('data-filter') || 'all';
+      renderFilterChips();
+      renderList();
+    });
+
+    $('sortGroup').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-sort]') : null;
+      if (!btn) return;
+      S.sort = btn.getAttribute('data-sort') || 'change_desc';
+      renderSort();
+      renderList();
+    });
+
+    var input = $('searchInput');
+    input.addEventListener('input', function () {
+      S.query = input.value;
+      $('clearSearch').hidden = !input.value;
+      renderList();
+    });
+    $('clearSearch').addEventListener('click', function () {
+      input.value = '';
+      S.query = '';
+      $('clearSearch').hidden = true;
+      renderList();
+      input.focus();
+    });
+
+    $('allPeriodBtn').addEventListener('click', function () {
+      S.allPeriod = !S.allPeriod;
+      updateAllPeriodBtn();
+      renderDates();
+      renderMarketBar();
+      renderFilterChips();
+      renderList();
+    });
+
+    $('condBanner').addEventListener('click', function () {
+      switchTab('about');
+      window.scrollTo(0, 0);
+    });
+
+    $('cardList').addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
+      var card = e.target.closest ? e.target.closest('.stock') : null;
+      if (!card) return;
+      var key = card.getAttribute('data-key');
+      var nowOpen = !S.expanded[key];
+      if (nowOpen) S.expanded[key] = true; else delete S.expanded[key];
+      card.classList.toggle('open', nowOpen);
+      var hint = card.querySelector('.l-hint');
+      if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 이슈 자세히 · 네이버 증권 ▾';
+    });
+
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+          window.scrollTo(0, 0);
+        });
+      })(tabs[i]);
+    }
+  }
+
+  /* ---------------- 시작 ---------------- */
+
+  function init() {
+    bindEvents();
+    loadBundled().then(function (data) {
+      var norm = normalize(data);
+      if (!norm) throw new Error('데이터 형식 오류');
+      S.data = norm;
+      S.date = norm.days[0].date;
+      S.source = 'bundled';
+      renderAll();
+      refresh(false);
+    }).catch(function () {
+      refresh(true);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

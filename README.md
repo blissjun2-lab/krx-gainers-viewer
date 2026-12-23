@@ -1,0 +1,107 @@
+# KRX 급등주 뷰어 (Android)
+
+평일 국내 증시 **KRX 정규장(09:00~15:30)** 마감 기준으로 선별한 급등주와 당일 오른 이슈(공시·뉴스·테마)를 날짜별로 모아 보는 Android 앱입니다.
+개인정보는 전혀 담지 않았으며, 누구나 볼 수 있는 공개 시세·공시·보도 정보만 사용합니다.
+
+## 선별 조건
+
+- **대상:** 코스피·코스닥 보통주 (ETF·ETN·스팩·우선주·관리종목 제외, 신규 상장 첫날 포함)
+- **기준:** KRX 정규장 09:00~15:30 (NXT 프리·애프터마켓, 시간외 단일가 제외)
+- **조건식:** `(A: 1,000억↑ & +17%↑) OR (B: 700억↑ & +23%↑)`
+  - **A:** 정규장 거래대금 1,000억 원 이상 **AND** 전일 종가 대비 +17% 이상
+  - **B:** 정규장 거래대금 700억 원 이상 **AND** 전일 종가 대비 +23% 이상
+- **오른 이슈:** 종목마다 당일 오른 이유(공시·뉴스·테마)를 함께 표시. 직접 공시가 없으면 그대로 표기.
+
+### 영웅문4 [0150] 조건검색식
+
+`(A and B) or (C and D)` — 괄호 필수, 대상변경에서 ETF/ETN·스팩·우선주·관리종목 제외 체크
+
+- **A:** 거래대금 `[일] 0봉전 100,000백만원 이상`
+- **B:** 등락률 `[일] 1봉전 종가 대비 17% 이상`
+- **C:** 거래대금 `[일] 0봉전 70,000백만원 이상`
+- **D:** 등락률 `[일] 1봉전 종가 대비 23% 이상`
+
+## 다운로드 (APK)
+
+- 최신 APK: [krx-gainers-viewer.apk](https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest/download/krx-gainers-viewer.apk)
+- 릴리스 페이지: <https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest>
+- GitHub Actions 빌드 기록: <https://github.com/blissjun2-lab/krx-gainers-viewer/actions>
+
+> 설치 시 Android 설정에서 "출처를 알 수 없는 앱 설치 허용"이 필요합니다. (이 앱은 디버그 서명 APK입니다.)
+
+## 기능
+
+- **날짜별 급등주 보기**: 최신 거래일이 맨 앞에 오는 날짜 칩 + 코스피·코스닥 마감 지수 요약 바
+- **조건 필터 칩**: `전체` / `1,000억↑ & +17%↑` / `700억↑ & +23%↑` / `상한가·신규상장`
+- **정렬**: `등락률순` / `거래대금순`
+- **검색**: 종목명 · 종목코드 · 이슈 키워드 검색, `전체 기간` 토글로 모든 거래일 통합 검색
+- **종목 카드**: 종목명·코드·시장, 등락률(상승 빨강), 종가, 거래대금, 충족 조건 배지, **오른 이슈**
+  - 카드를 누르면 이슈 상세 + 검색 키워드 + **네이버 증권 종목 페이지** 바로가기 버튼이 열림
+    (`https://finance.naver.com/item/main.naver?code={종목코드}` — 기본 브라우저로 열림)
+- **조건·안내 탭**: 조건식·대상·영웅문4 [0150] 조건식·데이터 주소·마지막 갱신 시각
+- **새로고침**: GitHub raw의 `data/gainers.json`을 내려받아 앱 재설치 없이 최신 거래일을 추가로 표시.
+  네트워크가 없거나 실패하면 앱에 내장된 `assets/gainers.json` 데이터로 자동 대체됩니다.
+
+## 데이터 구조 (`data/gainers.json`)
+
+하나의 JSON 파일에 거래일이 쌓이는 멀티데이 구조입니다. 매일 장 마감 후 새 거래일을 `days`에 추가하면 앱에서 날짜 칩으로 오간 날짜를 볼 수 있습니다.
+
+```json
+{
+  "meta": {
+    "appName": "KRX 급등주 뷰어",
+    "dataTime": "2026-12-23 15:13",
+    "conditionText": "(A: 1,000억↑ & +17%↑) OR (B: 700억↑ & +23%↑)",
+    "condA": { "minValueEok": 1000, "minChangePct": 17 },
+    "condB": { "minValueEok": 700, "minChangePct": 23 }
+  },
+  "days": [
+    {
+      "date": "2026-12-22",
+      "weekday": "화",
+      "market": { "kospi": "5,173.41", "kospi_change": "-2.21%", "kosdaq": "744.27", "kosdaq_change": "-1.97%" },
+      "items": [
+        {
+          "name": "데스틴파워", "code": "273940", "market": "코스닥",
+          "changePct": 44.5, "close": 8670, "valueEok": 10322,
+          "upperLimit": false, "newListing": true,
+          "summary": "한 줄 이슈", "issue": "상세 이슈", "keywords": ["신규상장"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `valueEok`는 거래대금(억 원), `close`는 종가(원), `changePct`는 전일 종가 대비 등락률(%)
+- 충족 조건 배지(조건A/조건B)는 `meta.condA`·`meta.condB` 기준으로 앱에서 자동 계산합니다.
+- `upperLimit: true`(상한가), `newListing: true`(상장 첫날)이면 해당 배지가 붙고 `상한가·신규상장` 필터에 잡힙니다.
+- `valueNote`가 있으면 표시용 거래대금 문자열로 우선 사용합니다(예: `1,771~1,774억`).
+
+## 데이터 업데이트
+
+1. `data/gainers.json`의 `days`에 새 거래일을 추가 (최신이 앞에 오지 않아도 앱이 날짜 내림차순으로 정렬합니다)
+2. `python3 tools/sync_assets.py` 실행 → `app/src/main/assets/gainers.json`, `gainers.js` 재생성
+3. `main`에 커밋·푸시하면 GitHub Actions가 APK를 다시 빌드하고 `latest` 릴리스의 APK를 자동으로 갱신
+4. 이미 설치된 앱은 **새로고침** 버튼(또는 다음 실행 시 자동)으로 `data/gainers.json` 최신 내용을 반영
+
+## 프로젝트 구조
+
+```
+data/gainers.json                       # 단일 데이터 원본 (앱 새로고침 시 내려받는 파일)
+app/src/main/
+  AndroidManifest.xml
+  java/kr/krx/gainers/viewer/MainActivity.kt   # WebView 호스트 (외부 링크는 기본 브라우저로)
+  assets/index.html                      # 앱 UI (단일 HTML/CSS/JS)
+  assets/gainers.json                    # 내장 데이터 사본 (sync_assets.py로 생성)
+  assets/gainers.js                      # 내장 데이터 (script 태그로 로드)
+tools/sync_assets.py                     # data/gainers.json -> assets 동기화
+```
+
+빌드 설정: Java 17 · Gradle 8.7 · Android Gradle Plugin 8.5.2 · Kotlin 1.9.24 · compileSdk/targetSdk 34 · minSdk 24
+GitHub Actions 워크플로는 `.github/workflows/build-apk.yml` (`android-actions/setup-android@v4`)이며, 저장소 웹 화면에서 한 번 추가하면 됩니다.
+
+## 데이터 출처 · 유의
+
+- 공개된 정규장 마감 집계(코스피·코스닥 지수, 등락률, 거래대금)와 DART 공시·주요 언론 보도를 교차 확인해 정리합니다.
+- 요약 정보이며 **투자 권유가 아닙니다.**

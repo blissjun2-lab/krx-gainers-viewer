@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 배경 -->
+    <path
+        android:fillColor="#B91C1C"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- 상승 캔들 3개 (왼쪽 낮은 캔들 -> 오른쪽 높은 캔들) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,54 h2 v-10 h-2 z M24,62 h12 v16 h-12 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,40 h2 v-10 h-2 z M46,48 h12 v24 h-12 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M73,26 h2 v-10 h-2 z M68,34 h12 v32 h-12 z" />
+
+    <!-- 바닥 -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M18,82 h12 v4 h-12 z M42,82 h24 v4 h-24 z M78,82 h12 v4 h-12 z" />
+</vector>

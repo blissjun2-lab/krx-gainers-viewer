@@ -545,6 +545,66 @@
   }
   .naver-btn:active { opacity: .85; }
 
+  /* ---------- In-card Naver chart ---------- */
+  .chart-panel {
+    margin-top: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 8px 8px 9px;
+  }
+  .chart-tabs { display: flex; gap: 5px; margin-bottom: 7px; }
+  .chart-tab {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 6px 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chart-tab:active { opacity: .85; }
+  .chart-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chart-frame {
+    background: #FFFFFF;
+    border: 1px solid #E7E1DC;
+    border-radius: 10px;
+    padding: 3px;
+    overflow: hidden;
+  }
+  .chart-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 700 / 289;
+    border-radius: 7px;
+    background: #FFFFFF;
+  }
+  .chart-loading, .chart-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    aspect-ratio: 700 / 289;
+    min-height: 96px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .chart-loading { color: #8A8F98; }
+  .chart-fallback { color: #5B4B45; }
+  .chart-caption { margin-top: 5px; font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.4; }
+
   /* ---------- Tracking tab (추적관찰 ±5%) ---------- */
   .track-rule {
     margin-top: 10px;
@@ -954,6 +1014,13 @@
 
   var RAW_URL = 'https://raw.githubusercontent.com/blissjun2-lab/krx-gainers-viewer/main/data/gainers.json';
   var NAVER_ITEM_URL = 'https://finance.naver.com/item/main.naver?code=';
+  var CHART_BASE = 'https://ssl.pstatic.net/imgfinance/chart/item/';
+  var CHART_MODES = [
+    { id: 'day',    label: '일봉', path: 'candle/day',   alt: '일봉 차트',        caption: '네이버 증권 일봉 차트 · 이동평균선 5·20·60·120 · 아래 막대는 거래량' },
+    { id: 'week',   label: '주봉', path: 'candle/week',  alt: '주봉 차트',        caption: '네이버 증권 주봉 차트 · 이동평균선 5·20·60·120 · 아래 막대는 거래량' },
+    { id: 'month',  label: '월봉', path: 'candle/month', alt: '월봉 차트',        caption: '네이버 증권 월봉 차트 · 이동평균선 5·20·60·120 · 아래 막대는 거래량' },
+    { id: 'minute', label: '분봉', path: 'area/day',     alt: '당일 분봉 영역 차트', caption: '네이버 증권 당일 장중 분봉 영역 차트 · 아래 막대는 거래량 (이동평균선 없음)' }
+  ];
   var NETWORK_TIMEOUT_MS = 8000;
 
   var S = {
@@ -966,6 +1033,7 @@
     query: '',
     allPeriod: false,
     expanded: {},
+    chartModes: {},      // 카드 키('g:날짜:코드' | 't:추적키') → 'day' | 'week' | 'month' | 'minute'
     trackFilter: 'inBand', // 'inBand' | 'all' | 'd1' | 'd2' | 'd3'
     trackExpanded: {},
     busy: false
@@ -1494,9 +1562,162 @@
     b.textContent = S.allPeriod ? '전체 기간 ✓' : '전체 기간';
   }
 
+  /* ---------------- 카드 내 네이버 증권 차트 ---------------- */
+
+  function chartModeObj(id) {
+    for (var i = 0; i < CHART_MODES.length; i++) {
+      if (CHART_MODES[i].id === id) return CHART_MODES[i];
+    }
+    return CHART_MODES[0];
+  }
+
+  function chartModeName(key) {
+    var m = S.chartModes[key];
+    for (var i = 0; i < CHART_MODES.length; i++) {
+      if (CHART_MODES[i].id === m) return m;
+    }
+    return 'day';
+  }
+
+  function chartUrl(code, modeId, retry) {
+    var mode = chartModeObj(modeId);
+    // 네이버 차트 PNG는 cache-control: max-age=60 → 분 단위 캐시 버스트(?t=<분>)로
+    // 같은 분 안에서는 브라우저 캐시를 재사용하고, 분이 바뀌면 새로 받아온다.
+    var minute = Math.floor(Date.now() / 60000);
+    return CHART_BASE + mode.path + '/' + encodeURIComponent(String(code || '')) + '.png?t=' + minute +
+      (retry ? '&r=' + retry : '');
+  }
+
+  function chartPanelHTML(code, key, name, open) {
+    var modeId = chartModeName(key);
+    var mode = chartModeObj(modeId);
+    var tabs = '';
+    for (var i = 0; i < CHART_MODES.length; i++) {
+      var cm = CHART_MODES[i];
+      var active = cm.id === modeId;
+      tabs += '<button type="button" class="chart-tab' + (active ? ' active' : '') +
+        '" data-chart-mode="' + cm.id + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' +
+        cm.label + '</button>';
+    }
+    var src = open ? chartUrl(code, modeId, 0) : '';
+    return '<div class="chart-panel" data-chart-key="' + esc(key) + '" data-chart-code="' + esc(code) +
+      '" data-chart-name="' + esc(name) + '">' +
+      '<div class="chart-tabs" role="tablist" aria-label="차트 기간">' + tabs + '</div>' +
+      '<div class="chart-frame">' +
+        '<img class="chart-img" alt="' + esc(name + ' ' + mode.alt) + '"' +
+          (src ? ' src="' + esc(src) + '" data-mode="' + modeId + '" data-state="loading"' : ' data-state="idle"') +
+          ' hidden>' +
+        '<div class="chart-loading"' + (src ? '' : ' hidden') + '>차트 불러오는 중…</div>' +
+        '<div class="chart-fallback" hidden>차트 이미지를 불러오지 못했어요 · 아래 네이버 증권 버튼으로 확인해 주세요</div>' +
+      '</div>' +
+      '<div class="chart-caption">' + esc(mode.caption) + '</div>' +
+    '</div>';
+  }
+
+  function loadChart(panel) {
+    if (!panel) return;
+    var key = panel.getAttribute('data-chart-key') || '';
+    var code = panel.getAttribute('data-chart-code') || '';
+    var name = panel.getAttribute('data-chart-name') || code;
+    var modeId = chartModeName(key);
+    var mode = chartModeObj(modeId);
+    var img = panel.querySelector('.chart-img');
+    if (!img) return;
+    var loading = panel.querySelector('.chart-loading');
+    var fallback = panel.querySelector('.chart-fallback');
+    var caption = panel.querySelector('.chart-caption');
+
+    if (caption) caption.textContent = mode.caption;
+
+    var retry = 0;
+    if (img.getAttribute('data-state') === 'error') {
+      retry = Number(panel.getAttribute('data-chart-retry') || 0) + 1;
+      panel.setAttribute('data-chart-retry', String(retry));
+    }
+    var url = chartUrl(code, modeId, retry);
+    var curSrc = img.getAttribute('src') || '';
+    var sameLoaded = img.getAttribute('data-state') === 'loaded' && curSrc.split('&r=')[0] === url;
+
+    if (curSrc === url || sameLoaded) {
+      if (img.getAttribute('data-state') === 'loaded') {
+        if (loading) loading.hidden = true;
+        if (fallback) fallback.hidden = true;
+        img.hidden = false;
+        if (caption) caption.textContent = mode.caption;
+        img.setAttribute('alt', name + ' ' + mode.alt);
+        return;
+      }
+      if (img.getAttribute('data-state') === 'loading') return;
+    }
+
+    img.setAttribute('alt', name + ' ' + mode.alt);
+    img.setAttribute('data-mode', modeId);
+    img.setAttribute('data-state', 'loading');
+    img.hidden = true;
+    if (fallback) fallback.hidden = true;
+    if (loading) loading.hidden = false;
+    img.setAttribute('src', url);
+  }
+
+  function loadCardChart(card) {
+    if (!card || !card.querySelector) return;
+    var panel = card.querySelector('.chart-panel');
+    if (panel) loadChart(panel);
+  }
+
+  function handleChartTabClick(btn) {
+    var panel = btn && btn.closest ? btn.closest('.chart-panel') : null;
+    if (!panel) return;
+    var key = panel.getAttribute('data-chart-key') || '';
+    var mode = btn.getAttribute('data-chart-mode') || 'day';
+    var prevMode = chartModeName(key);
+    S.chartModes[key] = mode;
+    var tabs = panel.querySelectorAll('.chart-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-chart-mode') === mode;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var card = panel.closest ? panel.closest('.stock') : null;
+    var open = !card || (card.classList && card.classList.contains('open'));
+    if (!open) return;
+    var img = panel.querySelector('.chart-img');
+    var state = img ? img.getAttribute('data-state') : '';
+    // 같은 탭을 다시 누를 때는 이미 표시 중인 차트를 그대로 둔다.
+    // 오류 상태에서만 재시도(캐시 버스트 r 증가)한다.
+    if (prevMode !== mode || state === 'error') loadChart(panel);
+  }
+
+  function onChartImgLoad(e) {
+    var img = e && e.target;
+    if (!img || !img.classList || !img.classList.contains('chart-img')) return;
+    var panel = img.closest ? img.closest('.chart-panel') : null;
+    if (!panel) return;
+    var loading = panel.querySelector('.chart-loading');
+    var fallback = panel.querySelector('.chart-fallback');
+    if (loading) loading.hidden = true;
+    if (fallback) fallback.hidden = true;
+    img.hidden = false;
+    img.setAttribute('data-state', 'loaded');
+  }
+
+  function onChartImgError(e) {
+    var img = e && e.target;
+    if (!img || !img.classList || !img.classList.contains('chart-img')) return;
+    var panel = img.closest ? img.closest('.chart-panel') : null;
+    if (!panel) return;
+    var loading = panel.querySelector('.chart-loading');
+    var fallback = panel.querySelector('.chart-fallback');
+    if (loading) loading.hidden = true;
+    img.hidden = true;
+    img.setAttribute('data-state', 'error');
+    if (fallback) fallback.hidden = false;
+  }
+
   function cardHTML(x, day, showDate) {
     var key = day.date + ':' + x.code;
     var open = !!S.expanded[key];
+    var chartKey = 'g:' + key;
     var r = rules();
 
     var badges = '';
@@ -1535,6 +1756,7 @@
         '<div class="l-desc-label">이슈 상세</div>' +
         '<p>' + esc(x.issue || '') + '</p>' +
         (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        chartPanelHTML(x.code, chartKey, x.name, open) +
         '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
       '</div>' +
     '</article>';
@@ -1778,6 +2000,7 @@
   function trackCardHTML(x, tr) {
     var band = tr.bandPct;
     var open = !!S.trackExpanded[x.key];
+    var chartKey = 't:' + x.key;
     var naverUrl = NAVER_ITEM_URL + encodeURIComponent(String(x.code || ''));
 
     var statusBadge, pctHtml;
@@ -1848,6 +2071,7 @@
       '<div class="s-desc">' +
         (x.issue ? '<div class="l-desc-label">급등일 이슈 상세</div><p>' + esc(x.issue) + '</p>' : '') +
         (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        chartPanelHTML(x.code, chartKey, x.name, open) +
         '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
       '</div>' +
     '</article>';
@@ -2055,6 +2279,11 @@
 
     $('cardList').addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('a')) return;
+      var chartTab = e.target.closest ? e.target.closest('.chart-tab') : null;
+      if (chartTab) {
+        handleChartTabClick(chartTab);
+        return;
+      }
       var card = e.target.closest ? e.target.closest('.stock') : null;
       if (!card) return;
       var key = card.getAttribute('data-key');
@@ -2063,7 +2292,10 @@
       card.classList.toggle('open', nowOpen);
       var hint = card.querySelector('.l-hint');
       if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 이슈 자세히 · 네이버 증권 ▾';
+      if (nowOpen) loadCardChart(card);
     });
+    $('cardList').addEventListener('load', onChartImgLoad, true);
+    $('cardList').addEventListener('error', onChartImgError, true);
 
     $('trackChips').addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('.chip[data-track-filter]') : null;
@@ -2075,6 +2307,11 @@
 
     $('trackList').addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('a')) return;
+      var chartTab = e.target.closest ? e.target.closest('.chart-tab') : null;
+      if (chartTab) {
+        handleChartTabClick(chartTab);
+        return;
+      }
       var card = e.target.closest ? e.target.closest('.stock') : null;
       if (!card) return;
       var key = card.getAttribute('data-tkey');
@@ -2083,7 +2320,10 @@
       card.classList.toggle('open', nowOpen);
       var hint = card.querySelector('.l-hint');
       if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 상세 · 네이버 증권 ▾';
+      if (nowOpen) loadCardChart(card);
     });
+    $('trackList').addEventListener('load', onChartImgLoad, true);
+    $('trackList').addEventListener('error', onChartImgError, true);
 
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {

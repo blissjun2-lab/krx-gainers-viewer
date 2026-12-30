@@ -167,7 +167,7 @@
     top: 0;
     z-index: 20;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     max-width: 760px;
     margin: 12px auto 0;
     padding: 8px 16px;
@@ -175,14 +175,16 @@
   }
   .tab {
     flex: 1;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text-2);
     border-radius: 13px;
-    padding: 10px 8px;
-    font-size: 14px;
+    padding: 10px 6px;
+    font-size: 13.5px;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
     transition: background .15s, color .15s, border-color .15s;
   }
@@ -201,6 +203,16 @@
     box-shadow: 0 8px 18px -12px var(--accent);
   }
   .tab.active .pill { background: rgba(255, 255, 255, .22); color: #fff; }
+  @media (max-width: 420px) {
+    .tabs { gap: 5px; padding-left: 10px; padding-right: 10px; }
+    .tab { font-size: 12.5px; gap: 3px; padding: 9px 3px; border-radius: 11px; }
+    .tab .pill { font-size: 10px; padding: 1px 4px; }
+  }
+  @media (max-width: 350px) {
+    .tabs { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    .tab { font-size: 11.5px; gap: 2px; padding: 8px 2px; }
+    .tab .pill { font-size: 9.5px; padding: 1px 3px; }
+  }
 
   /* ---------- Layout ---------- */
   main { max-width: 760px; margin: 0 auto; padding: 0 16px; }
@@ -756,6 +768,92 @@
   .t-axis span.edge-r { right: 0; left: auto !important; transform: none; }
   .t-axis span.band { font-weight: 700; color: var(--ok); }
 
+  /* ---------- Catalyst tab (일정) ---------- */
+  .cat-rule { border-left-color: var(--accent); }
+  .cat-rule .track-rule-label { color: var(--accent-2); background: var(--accent-soft); }
+  .cat-note {
+    margin-top: 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .cat-note b { color: var(--text); font-weight: 800; }
+  .badge.cat-alive { background: var(--ok-bg); color: var(--ok); }
+  .badge.cat-long_term { background: var(--warn-bg); color: var(--warn); }
+  .badge.cat-done { background: var(--gray-bg); color: var(--gray-fg); }
+  .badge.cat-canceled { background: var(--up-bg); color: var(--up); }
+  .badge.cat-date { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--line-2); }
+  .badge.cat-badge { background: var(--accent-soft); color: var(--accent-2); }
+  .badge.cat-badge.long_term { background: var(--warn-bg); color: var(--warn); }
+
+  .cat-dday {
+    flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 58px;
+    padding: 4px 9px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    line-height: 1.3;
+  }
+  .cat-dday.soon { background: var(--accent); color: #fff; }
+  .cat-dday.today { background: var(--accent-2); color: #fff; }
+  .cat-dday.past, .cat-dday.tbd, .cat-dday.closed { background: var(--gray-bg); color: var(--gray-fg); font-size: 12.5px; }
+
+  .cat-status-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .cat-box {
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    padding: 9px 10px 10px;
+  }
+  .cat-title { font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--text); }
+  .cat-detail { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+  .cat-ms { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .cat-ms-item {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px 7px 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .cat-ms-item b { font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+  .cat-risk {
+    margin-top: 8px;
+    display: flex; gap: 6px; align-items: flex-start;
+    background: var(--warn-bg);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .cat-risk-l {
+    flex: none;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(161, 92, 7, .16);
+    border-radius: 5px;
+    padding: 1px 5px 2px;
+  }
+  .cat-base { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .cat-base b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cat-source { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+
   /* ---------- Day groups (전체 기간) ---------- */
   .day-head { margin: 14px 2px 8px; }
   .day-head:first-child { margin-top: 2px; }
@@ -935,6 +1033,7 @@
 <nav class="tabs" role="tablist">
   <button class="tab active" type="button" role="tab" data-tab="gainers">급등주 <span class="pill" id="tabGainersCount">–</span></button>
   <button class="tab" type="button" role="tab" data-tab="tracking">추적관찰 <span class="pill" id="tabTrackingCount">–</span></button>
+  <button class="tab" type="button" role="tab" data-tab="catalysts">일정 <span class="pill" id="tabCatalystsCount">–</span></button>
   <button class="tab" type="button" role="tab" data-tab="about">조건·안내</button>
 </nav>
 
@@ -1007,6 +1106,35 @@
     <div id="trackEmpty" class="empty" hidden></div>
   </section>
 
+  <!-- ================= 일정 탭 ================= -->
+  <section id="tab-catalysts" class="tab-panel" aria-label="테마·공시·기업 일정이 남아 있는 급등주">
+    <div class="track-rule cat-rule">
+      <div class="track-rule-label">일정(카탈리스트) 탭</div>
+      <div class="track-rule-main">테마·공시·기업 일정이 아직 남아 있는 급등주만 계속 모아 보는 탭</div>
+      <div class="track-rule-sub">3거래일 추적관찰 기간이 끝나도 일정이 살아 있는 동안 계속 추적 · D-day는 오늘 날짜 기준으로 앱에서 자동 계산(지난 일정은 ‘경과’) · 공시·보도로 확인된 날짜만 표시</div>
+    </div>
+
+    <div class="track-summary" id="catSummary"></div>
+    <div class="cat-note" id="catNote"></div>
+
+    <div class="filters">
+      <div class="chips" id="catChips"></div>
+      <div class="sort-row">
+        <div class="sort-group" id="catSortGroup" role="group" aria-label="일정 정렬">
+          <button type="button" data-cat-sort="dday" class="active">가까운 일정순</button>
+          <button type="button" data-cat-sort="recent">최신 급등일순</button>
+        </div>
+      </div>
+      <div class="result-line">
+        <span id="catResultCount">–</span>
+        <span id="catFilterNote"></span>
+      </div>
+    </div>
+
+    <div id="catList" class="list"></div>
+    <div id="catEmpty" class="empty" hidden></div>
+  </section>
+
   <!-- ================= 조건·안내 탭 ================= -->
   <section id="tab-about" class="tab-panel" aria-label="조건과 데이터 안내">
     <h2 class="sec-title">선별 조건 <span class="muted">KRX 정규장 09:00~15:30 기준</span></h2>
@@ -1027,6 +1155,9 @@
 
     <h2 class="sec-title">급등 후 추적관찰 (±5%)</h2>
     <div class="card market-card" id="trackingInfo"></div>
+
+    <h2 class="sec-title">일정(카탈리스트) 탭</h2>
+    <div class="card market-card" id="catalystInfo"></div>
 
     <h2 class="sec-title">데이터 · 새로고침</h2>
     <div class="card market-card" id="dataInfo"></div>
@@ -1096,6 +1227,9 @@
     chartModes: {},      // 카드 키('g:날짜:코드' | 't:추적키') → 'day' | 'week' | 'month' | 'minute'
     trackFilter: 'inBand', // 'inBand' | 'all' | 'd1' | 'd2' | 'd3'
     trackExpanded: {},
+    catFilter: 'alive',   // 'alive'(살아있음: alive+long_term) | 'long_term' | 'all' | 'closed'
+    catSort: 'dday',      // 'dday' | 'recent'
+    catExpanded: {},
     busy: false
   };
 
@@ -1287,6 +1421,7 @@
     });
     data.days = days;
     data.tracking = normalizeTracking(data.tracking, days);
+    data.catalysts = normalizeCatalysts(data.catalysts, days);
     return data;
   }
 
@@ -1393,6 +1528,136 @@
 
     out.items.sort(compareTrackItems);
     return out;
+  }
+
+  /* ---------------- 일정(카탈리스트) 데이터 정리 ---------------- */
+
+  function catStatusLabel(st) {
+    if (st === 'alive') return '일정 살아있음';
+    if (st === 'long_term') return '중장기 일정';
+    if (st === 'done') return '일정 종료';
+    if (st === 'canceled') return '연기·철회';
+    return '';
+  }
+
+  function isYmd(s) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  }
+
+  function normalizeCatalysts(raw, days) {
+    var out = [];
+    if (!Array.isArray(raw)) return out;
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw[i];
+      if (!c || typeof c !== 'object' || !c.code) continue;
+      var status = String(c.status || 'alive');
+      if (status !== 'alive' && status !== 'long_term' && status !== 'done' && status !== 'canceled') status = 'alive';
+      var info = baseGainerInfo(days, c.baseDate, c.code);
+      var baseDate = c.baseDate || (info && info.date) || null;
+      var baseClose = num(c.baseClose);
+      if (isNaN(baseClose) && info) baseClose = num(info.close);
+      var mss = [];
+      if (Array.isArray(c.milestones)) {
+        for (var j = 0; j < c.milestones.length; j++) {
+          var m = c.milestones[j];
+          if (!m || typeof m !== 'object' || !m.label) continue;
+          mss.push({ date: isYmd(m.date) ? m.date : null, label: String(m.label) });
+        }
+      }
+      out.push({
+        key: String(c.code),
+        order: i,
+        code: String(c.code),
+        name: c.name || (info && info.name) || String(c.code),
+        market: c.market || (info && info.market) || '',
+        baseDate: baseDate,
+        baseClose: baseClose,
+        status: status,
+        label: c.label || catStatusLabel(status),
+        nextDate: isYmd(c.nextDate) ? c.nextDate : null,
+        dateText: c.dateText || '',
+        title: c.title || '',
+        detail: c.detail || '',
+        milestones: mss,
+        riskNote: c.riskNote || '',
+        source: c.source || ''
+      });
+    }
+    return out;
+  }
+
+  function getCatalysts() {
+    return (S.data && Array.isArray(S.data.catalysts)) ? S.data.catalysts : [];
+  }
+
+  function catalystByCode(code) {
+    var arr = getCatalysts();
+    for (var i = 0; i < arr.length; i++) {
+      if (String(arr[i].code) === String(code)) return arr[i];
+    }
+    return null;
+  }
+
+  function todayStart() {
+    var now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function ddayDays(nextDate) {
+    var d = parseYmd(nextDate);
+    if (!d) return null;
+    return Math.round((d.getTime() - todayStart().getTime()) / 86400000);
+  }
+
+  function ddayText(days) {
+    if (days === null) return '일정 미정';
+    if (days > 0) return 'D-' + days;
+    if (days === 0) return 'D-DAY';
+    return '경과';
+  }
+
+  function ddayInfo(cat) {
+    if (!cat) return { text: '일정 미정', cls: 'tbd', days: null };
+    if (cat.status === 'done') return { text: '종료', cls: 'closed', days: null };
+    if (cat.status === 'canceled') return { text: '철회', cls: 'closed', days: null };
+    var days = ddayDays(cat.nextDate);
+    if (days === null) return { text: '일정 미정', cls: 'tbd', days: null };
+    if (days > 0) return { text: 'D-' + days, cls: days <= 7 ? 'soon' : '', days: days };
+    if (days === 0) return { text: 'D-DAY', cls: 'today', days: 0 };
+    return { text: '경과', cls: 'past', days: days };
+  }
+
+  function catShortBadge(cat) {
+    if (cat.status === 'long_term') return '📅 중장기';
+    var days = ddayDays(cat.nextDate);
+    if (days === null) return '📅 일정';
+    if (days > 0) return '📅 D-' + days;
+    if (days === 0) return '📅 D-DAY';
+    return '📅 경과';
+  }
+
+  /* 급등주·추적관찰 카드용 작은 일정 배지 */
+  function catalystBadgeHTML(code, itemCatalyst) {
+    if (itemCatalyst && itemCatalyst.status === 'none') return '';
+    var cat = catalystByCode(code);
+    if (cat && (cat.status === 'alive' || cat.status === 'long_term')) {
+      var tip = cat.title + (cat.nextDate ? ' · ' + cat.nextDate : (cat.dateText ? ' · ' + cat.dateText : ''));
+      return '<span class="badge cat-badge' + (cat.status === 'long_term' ? ' long_term' : '') +
+        '" title="' + esc(tip) + '">' + esc(catShortBadge(cat)) + '</span>';
+    }
+    if (itemCatalyst && (itemCatalyst.status === 'alive' || itemCatalyst.status === 'long_term')) {
+      var days = ddayDays(itemCatalyst.nextDate);
+      var txt = itemCatalyst.status === 'long_term' ? '📅 중장기' : ('📅 ' + (days === null ? '일정' : ddayText(days)));
+      return '<span class="badge cat-badge' + (itemCatalyst.status === 'long_term' ? ' long_term' : '') +
+        '" title="' + esc((itemCatalyst.title || '') + (itemCatalyst.dateText ? ' · ' + itemCatalyst.dateText : '')) + '">' + esc(txt) + '</span>';
+    }
+    return '';
   }
 
   function totalItems(data) {
@@ -1525,6 +1790,8 @@
     $('tabGainersCount').textContent = count;
     var tc = $('tabTrackingCount');
     if (tc) tc.textContent = (S.data.tracking && S.data.tracking.items) ? S.data.tracking.items.length : 0;
+    var cc = $('tabCatalystsCount');
+    if (cc) cc.textContent = catCounts().active;
     document.title = m.appName || 'KRX 급등주 뷰어';
   }
 
@@ -2151,6 +2418,7 @@
     if (meetsC(x)) badges += '<span class="badge cond-c">조건C · ' + esc(r.c.shortLabel) + '</span>';
     if (x.upperLimit) badges += '<span class="badge special">상한가</span>';
     if (x.newListing) badges += '<span class="badge special">상장 첫날</span>';
+    badges += catalystBadgeHTML(x.code, x.catalyst);
 
     var naverUrl = NAVER_ITEM_URL + encodeURIComponent(String(x.code || ''));
     var kws = (x.keywords || []).map(function (k) {
@@ -2284,6 +2552,14 @@
       infoRow('유지 판정', 'D0 종가 대비 <b>-' + esc(fmtBand(tr.bandPct)) + '% ~ +' + esc(fmtBand(tr.bandPct)) + '%</b> 이내 (|등락률| ≤ ' + esc(fmtBand(tr.bandPct)) + '%)') +
       infoRow('현재', '기준 급등일 ' + esc(tr.asOfDate ? dotDate(tr.asOfDate) : '-') + ' · 전체 ' + esc(tc.all) + '건 · ±' + esc(fmtBand(tr.bandPct)) + '% 이내 ' + esc(tc.inBand) + '건 · 대기 ' + esc(tc.wait) + '건') +
       '<div class="info-note">※ 급등 조건을 충족한 급등주만 추적관찰에 포함되며, 투자 권유가 아닙니다.</div>';
+
+    var ccount = catCounts();
+    $('catalystInfo').innerHTML =
+      infoRow('목적', '테마·공시·기업 일정이 남아 있는 급등주를 추적관찰(3거래일) 기간 이후에도 계속 모아 보는 탭') +
+      infoRow('상태', '<span class="badge cat-alive">일정 살아있음</span> <span class="badge cat-long_term">중장기 일정</span> <span class="badge cat-done">일정 종료</span> <span class="badge cat-canceled">연기·철회</span>') +
+      infoRow('D-day', 'nextDate와 오늘 날짜로 앱에서 자동 계산 · 지난 일정은 <b>경과</b> · nextDate가 없으면 <b>일정 미정</b>') +
+      infoRow('현재', '살아있음 <b>' + esc(ccount.active) + '종목</b> (중장기 ' + esc(ccount.long_term) + '종목 포함) · 종료·철회 ' + esc(ccount.closed) + '종목') +
+      '<div class="info-note">※ 공시·언론 보도로 확인된 날짜만 기재하며, 확인되지 않은 날짜는 지어내지 않습니다. 투자 권유가 아닙니다.</div>';
 
     var days = d.days || [];
     var first = days[days.length - 1], last = days[0];
@@ -2469,6 +2745,7 @@
       '</div>' +
       '<div class="t-badges">' + statusBadge +
         '<span class="badge d-offset">D0 ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 급등</span>' +
+        catalystBadgeHTML(x.code, null) +
       '</div>' +
       '<div class="t-prices">' +
         '<div class="t-price base"><span class="k">급등일(D0) ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 종가</span><span class="v">' + esc(fmtClose(x.baseClose)) + '</span></div>' +
@@ -2556,6 +2833,201 @@
     renderTrackList();
   }
 
+  /* ---------------- 일정(카탈리스트) 탭 ---------------- */
+
+  function catCounts() {
+    var arr = getCatalysts();
+    var c = { active: 0, alive: 0, long_term: 0, done: 0, canceled: 0, closed: 0, all: arr.length };
+    for (var i = 0; i < arr.length; i++) {
+      var st = arr[i].status;
+      if (st === 'alive') { c.alive++; c.active++; }
+      else if (st === 'long_term') { c.long_term++; c.active++; }
+      else if (st === 'done') { c.done++; c.closed++; }
+      else if (st === 'canceled') { c.canceled++; c.closed++; }
+    }
+    return c;
+  }
+
+  function passesCatFilter(cat) {
+    if (S.catFilter === 'long_term') return cat.status === 'long_term';
+    if (S.catFilter === 'all') return true;
+    if (S.catFilter === 'closed') return cat.status === 'done' || cat.status === 'canceled';
+    return cat.status === 'alive' || cat.status === 'long_term';
+  }
+
+  function compareCatItems(a, b) {
+    var ca = (a.status === 'done' || a.status === 'canceled') ? 1 : 0;
+    var cb = (b.status === 'done' || b.status === 'canceled') ? 1 : 0;
+    if (ca !== cb) return ca - cb;
+    if (S.catSort === 'recent') {
+      var da = String(a.baseDate || ''), db = String(b.baseDate || '');
+      if (da !== db) return da < db ? 1 : -1;
+    }
+    function rank(d) {
+      if (d === null) return 20000;
+      if (d >= 0) return d;
+      return 10000 + Math.abs(d);
+    }
+    var ra = rank(ddayDays(a.nextDate)), rb = rank(ddayDays(b.nextDate));
+    if (ra !== rb) return ra - rb;
+    return a.order - b.order;
+  }
+
+  function renderCatSummary() {
+    var arr = getCatalysts();
+    var c = catCounts();
+    var nearest = null, nearestDays = null;
+    for (var i = 0; i < arr.length; i++) {
+      var cat = arr[i];
+      if (cat.status !== 'alive' && cat.status !== 'long_term') continue;
+      var d = ddayDays(cat.nextDate);
+      if (d === null || d < 0) continue;
+      if (nearestDays === null || d < nearestDays) { nearestDays = d; nearest = cat; }
+    }
+    var tiles = [
+      ['일정 살아있는 종목', c.active + '종목', c.active > 0 ? 'ok' : 'muted'],
+      ['중장기', c.long_term + '종목', c.long_term > 0 ? 'warn' : 'muted'],
+      ['종료·철회', c.closed + '종목', c.closed > 0 ? '' : 'muted'],
+      ['가장 가까운 일정', nearest ? ddayText(nearestDays) : '–', nearest ? '' : 'muted']
+    ];
+    $('catSummary').innerHTML = tiles.map(function (t) {
+      return '<div class="ts-item"><span class="ts-k">' + esc(t[0]) + '</span><span class="ts-v ' + t[2] + '">' + esc(t[1]) + '</span></div>';
+    }).join('');
+
+    var now = new Date();
+    var todayTxt = (now.getMonth() + 1) + '/' + now.getDate();
+    var note = '오늘 <b>' + esc(todayTxt) + '</b> 기준 · ';
+    if (nearest) {
+      note += '가장 가까운 일정은 <b>' + esc(nearest.name) + '</b> ' + esc(dotDate(nearest.nextDate)) +
+        ' (' + esc(ddayText(nearestDays)) + ') — ' + esc(nearest.title);
+    } else {
+      note += '지금은 D-day를 셀 수 있는 예정 일정이 없습니다.';
+    }
+    $('catNote').innerHTML = note;
+  }
+
+  function renderCatChips() {
+    var c = catCounts();
+    var items = [
+      ['alive', '살아있음', c.active],
+      ['long_term', '중장기', c.long_term],
+      ['all', '전체', c.all],
+      ['closed', '종료·철회', c.closed]
+    ];
+    $('catChips').innerHTML = items.map(function (it) {
+      return '<button type="button" class="chip' + (S.catFilter === it[0] ? ' active' : '') +
+        '" data-cat-filter="' + it[0] + '">' + esc(it[1]) +
+        '<span class="chip-count">' + it[2] + '</span></button>';
+    }).join('');
+  }
+
+  function renderCatSort() {
+    var btns = $('catSortGroup').querySelectorAll('button[data-cat-sort]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-cat-sort') === S.catSort);
+    }
+  }
+
+  function catMilestonesHTML(cat) {
+    var list = cat.milestones || [];
+    if (!list.length) return '';
+    return list.map(function (m) {
+      if (m.date) {
+        var dd = ddayDays(m.date);
+        var when = dd === null ? '' : ' · ' + ddayText(dd);
+        return '<span class="cat-ms-item"><b>' + esc(dotDate(m.date)) + '</b><span>' + esc(m.label) +
+          '</span>' + (when ? '<span class="muted">' + esc(when) + '</span>' : '') + '</span>';
+      }
+      return '<span class="cat-ms-item"><span>' + esc(m.label) + '</span><span class="muted">· 날짜 미정</span></span>';
+    }).join('');
+  }
+
+  function catCardHTML(cat) {
+    var open = !!S.catExpanded[cat.key];
+    var chartKey = 'c:' + cat.key;
+    var naverUrl = NAVER_ITEM_URL + encodeURIComponent(String(cat.code || ''));
+    var ddi = ddayInfo(cat);
+    var statusCls = cat.status;
+    var mss = catMilestonesHTML(cat);
+    var risk = cat.riskNote
+      ? '<div class="cat-risk"><span class="cat-risk-l">리스크</span><span>' + esc(cat.riskNote) + '</span></div>'
+      : '';
+    var baseParts = [];
+    if (cat.baseDate) baseParts.push('<span>급등일(D0) <b>' + esc(dotDate(cat.baseDate)) + '</b></span>');
+    if (!isNaN(cat.baseClose)) baseParts.push('<span>D0 종가 <b>' + esc(fmtClose(cat.baseClose)) + '</b></span>');
+
+    return '<article class="stock cat-card' + (open ? ' open' : '') + '" data-ckey="' + esc(cat.key) + '">' +
+      '<div class="s-top">' +
+        '<div class="s-name-wrap">' +
+          '<span class="s-name">' + esc(cat.name) + '</span>' +
+          '<span class="s-code">' + esc(cat.code) + '</span>' +
+          (cat.market ? '<span class="mkt-badge">' + esc(cat.market) + '</span>' : '') +
+        '</div>' +
+        '<span class="cat-dday' + (ddi.cls ? ' ' + ddi.cls : '') + '">' + esc(ddi.text) + '</span>' +
+      '</div>' +
+      '<div class="cat-status-row">' +
+        '<span class="badge cat-' + esc(statusCls) + '">' + esc(cat.label || catStatusLabel(cat.status)) + '</span>' +
+        (cat.dateText ? '<span class="badge cat-date">📅 ' + esc(cat.dateText) + '</span>' : '') +
+      '</div>' +
+      '<div class="cat-box">' +
+        '<div class="cat-title">' + esc(cat.title) + '</div>' +
+        (cat.detail ? '<p class="cat-detail">' + esc(cat.detail) + '</p>' : '') +
+      '</div>' +
+      (mss ? '<div class="cat-ms">' + mss + '</div>' : '') +
+      risk +
+      (baseParts.length ? '<div class="cat-base">' + baseParts.join('') + '</div>' : '') +
+      '<div class="s-meta"><span class="l-hint">' + (open ? '접기 ▴' : '탭해서 상세 · 차트 · 네이버 증권 ▾') + '</span></div>' +
+      '<div class="s-desc">' +
+        '<div class="l-desc-label">일정 상세</div>' +
+        '<p>' + esc(cat.detail || cat.title) + '</p>' +
+        (mss ? '<div class="l-desc-label" style="margin-top:9px">주요 일정</div><div class="cat-ms">' + mss + '</div>' : '') +
+        (cat.source ? '<div class="cat-source">근거: ' + esc(cat.source) + '</div>' : '') +
+        chartPanelHTML(cat.code, chartKey, cat.name, open) +
+        '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(cat.name) + ' 보기 ↗</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderCatList() {
+    var arr = [];
+    var all = getCatalysts();
+    for (var i = 0; i < all.length; i++) {
+      if (passesCatFilter(all[i])) arr.push(all[i]);
+    }
+    arr.sort(compareCatItems);
+    var c = catCounts();
+    $('catResultCount').textContent = '총 ' + arr.length + '종목' + (arr.length !== c.all ? ' / 전체 ' + c.all + '종목' : '');
+    var filterTxt = S.catFilter === 'alive' ? '살아있음 (일정 살아있음+중장기)' :
+      (S.catFilter === 'long_term' ? '중장기' : (S.catFilter === 'closed' ? '종료·철회' : '전체'));
+    $('catFilterNote').textContent = filterTxt + ' · ' + (S.catSort === 'recent' ? '최신 급등일순' : '가까운 일정순');
+
+    var html = '';
+    for (var j = 0; j < arr.length; j++) html += catCardHTML(arr[j]);
+    $('catList').innerHTML = html;
+    hydrateOpenCards($('catList'));
+
+    var empty = $('catEmpty');
+    if (arr.length > 0) {
+      empty.hidden = true;
+      empty.innerHTML = '';
+      return;
+    }
+    var msg;
+    if (c.all === 0) msg = '아직 등록된 일정이 없어요.';
+    else if (S.catFilter === 'closed') msg = '종료·철회된 일정이 없어요.';
+    else if (S.catFilter === 'long_term') msg = '중장기 일정 종목이 없어요.';
+    else msg = '일정이 살아 있는 종목이 없어요.';
+    empty.innerHTML = msg;
+    empty.hidden = false;
+  }
+
+  function renderCatalysts() {
+    renderCatSummary();
+    renderCatChips();
+    renderCatSort();
+    renderCatList();
+  }
+
   function renderAll() {
     renderHeader();
     renderDates();
@@ -2566,6 +3038,7 @@
     updateAllPeriodBtn();
     renderList();
     renderTracking();
+    renderCatalysts();
     renderAbout();
     updateSourceStatus();
   }
@@ -2761,6 +3234,47 @@
     });
     $('trackList').addEventListener('load', onChartImgLoad, true);
     $('trackList').addEventListener('error', onChartImgError, true);
+
+    $('catChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip[data-cat-filter]') : null;
+      if (!btn) return;
+      S.catFilter = btn.getAttribute('data-cat-filter') || 'alive';
+      renderCatChips();
+      renderCatList();
+    });
+
+    $('catSortGroup').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-cat-sort]') : null;
+      if (!btn) return;
+      S.catSort = btn.getAttribute('data-cat-sort') || 'dday';
+      renderCatSort();
+      renderCatList();
+    });
+
+    $('catList').addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
+      var chartTab = e.target.closest ? e.target.closest('.chart-tab') : null;
+      if (chartTab) {
+        handleChartTabClick(chartTab);
+        return;
+      }
+      var estSvg = e.target.closest ? e.target.closest('.est-svg') : null;
+      if (estSvg) {
+        estHandleChartTap(estSvg, e);
+        return;
+      }
+      var card = e.target.closest ? e.target.closest('.stock') : null;
+      if (!card) return;
+      var key = card.getAttribute('data-ckey');
+      var nowOpen = !S.catExpanded[key];
+      if (nowOpen) S.catExpanded[key] = true; else delete S.catExpanded[key];
+      card.classList.toggle('open', nowOpen);
+      var hint = card.querySelector('.l-hint');
+      if (hint) hint.textContent = nowOpen ? '접기 ▴' : '탭해서 상세 · 차트 · 네이버 증권 ▾';
+      if (nowOpen) loadCardChart(card);
+    });
+    $('catList').addEventListener('load', onChartImgLoad, true);
+    $('catList').addEventListener('error', onChartImgError, true);
 
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {

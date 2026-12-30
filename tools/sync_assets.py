@@ -19,6 +19,17 @@ def fail(msg: str) -> int:
     return 1
 
 
+def _is_ymd(s) -> bool:
+    if not isinstance(s, str) or len(s) != 10:
+        return False
+    if s[4] != "-" or s[7] != "-":
+        return False
+    y, m, d = s[0:4], s[5:7], s[8:10]
+    if not (y.isdigit() and m.isdigit() and d.isdigit()):
+        return False
+    return 1 <= int(m) <= 12 and 1 <= int(d) <= 31
+
+
 def main() -> int:
     with open(SRC, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -30,6 +41,7 @@ def main() -> int:
     if not isinstance(days, list) or not days:
         return fail("days 배열이 비어 있습니다.")
 
+    item_catalyst_states = {"alive", "long_term", "none", "done", "canceled"}
     total_items = 0
     for i, day in enumerate(days):
         if not isinstance(day, dict):
@@ -46,6 +58,20 @@ def main() -> int:
             for key in ("changePct", "close", "valueEok"):
                 if not isinstance(item.get(key), (int, float)):
                     return fail(f"{day['date']} items[{j}].{key}가 숫자가 아닙니다.")
+            # --- optional: item.catalyst (급등주·추적관찰 카드용 요약 배지) ---
+            ic = item.get("catalyst")
+            if ic is not None:
+                if not isinstance(ic, dict):
+                    return fail(f"{day['date']} items[{j}].catalyst가 객체가 아닙니다.")
+                if ic.get("status") not in item_catalyst_states:
+                    return fail(f"{day['date']} items[{j}].catalyst.status가 허용값이 아닙니다.")
+                for key in ("dateText", "title", "nextDate"):
+                    v = ic.get(key)
+                    if v is not None and not isinstance(v, str):
+                        return fail(f"{day['date']} items[{j}].catalyst.{key}가 문자열이 아닙니다.")
+                nd = ic.get("nextDate")
+                if nd is not None and not _is_ymd(nd):
+                    return fail(f"{day['date']} items[{j}].catalyst.nextDate가 YYYY-MM-DD가 아닙니다.")
         total_items += len(items)
 
     # --- optional: condC in meta (조건 C: 상한가 & 300억↑) ---
@@ -95,6 +121,50 @@ def main() -> int:
                 return fail(f"tracking.items[{k}].inBand가 true/false/null이 아닙니다.")
         tracking_count = len(t_items)
 
+    # --- optional: catalysts (일정 탭: 테마·공시·기업 일정) ---
+    catalyst_total = 0
+    catalyst_states = {"alive": 0, "long_term": 0, "done": 0, "canceled": 0}
+    catalysts = data.get("catalysts")
+    if catalysts is not None:
+        if not isinstance(catalysts, list):
+            return fail("catalysts가 배열이 아닙니다.")
+        allowed = {"alive", "long_term", "done", "canceled"}
+        for k, c in enumerate(catalysts):
+            if not isinstance(c, dict):
+                return fail(f"catalysts[{k}]가 객체가 아닙니다.")
+            for key in ("code", "name", "label", "dateText", "title"):
+                if not isinstance(c.get(key), str) or not c.get(key).strip():
+                    return fail(f"catalysts[{k}].{key}가 비어 있습니다.")
+            if c.get("status") not in allowed:
+                return fail(f"catalysts[{k}].status가 allowed 값이 아닙니다.")
+            bd = c.get("baseDate")
+            if bd is not None and not _is_ymd(bd):
+                return fail(f"catalysts[{k}].baseDate가 YYYY-MM-DD가 아닙니다.")
+            bc = c.get("baseClose")
+            if bc is not None and (isinstance(bc, bool) or not isinstance(bc, (int, float))):
+                return fail(f"catalysts[{k}].baseClose가 숫자가 아닙니다.")
+            nd = c.get("nextDate")
+            if nd is not None and not _is_ymd(nd):
+                return fail(f"catalysts[{k}].nextDate가 YYYY-MM-DD 또는 null이 아닙니다.")
+            for key in ("detail", "riskNote", "source"):
+                v = c.get(key)
+                if v is not None and not isinstance(v, str):
+                    return fail(f"catalysts[{k}].{key}가 문자열이 아닙니다.")
+            mss = c.get("milestones")
+            if mss is not None:
+                if not isinstance(mss, list):
+                    return fail(f"catalysts[{k}].milestones가 배열이 아닙니다.")
+                for m, msv in enumerate(mss):
+                    if not isinstance(msv, dict):
+                        return fail(f"catalysts[{k}].milestones[{m}]가 객체가 아닙니다.")
+                    if not isinstance(msv.get("label"), str) or not msv.get("label").strip():
+                        return fail(f"catalysts[{k}].milestones[{m}].label이 비어 있습니다.")
+                    md = msv.get("date")
+                    if md is not None and not _is_ymd(md):
+                        return fail(f"catalysts[{k}].milestones[{m}].date가 YYYY-MM-DD 또는 null이 아닙니다.")
+            catalyst_states[c["status"]] += 1
+        catalyst_total = len(catalysts)
+
     os.makedirs(ASSETS, exist_ok=True)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
@@ -111,6 +181,11 @@ def main() -> int:
     print(
         f"synced: {len(days)} days, {total_items} items, "
         f"tracking={tracking_count}, latest={latest}, dataTime={meta.get('dataTime')}"
+    )
+    print(
+        f"catalysts: {catalyst_total} "
+        f"(alive={catalyst_states['alive']}, long_term={catalyst_states['long_term']}, "
+        f"done={catalyst_states['done']}, canceled={catalyst_states['canceled']})"
     )
     return 0
 

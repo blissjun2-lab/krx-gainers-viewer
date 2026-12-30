@@ -20,6 +20,13 @@
 - **기간:** 급등 다음날부터 3거래일(`D+1`~`D+3`, 주말·휴장일 제외)
 - **유지 판정:** 해당 거래일 정규장 종가가 D0 종가 대비 **`-5.0% ~ +5.0%` 이내** (`|등락률| ≤ 5`)
 
+### 일정(카탈리스트) 탭 규칙 (v1.4.0)
+
+- **대상:** 테마·공시·기업 일정이 아직 남아 있는 급등주 (`catalysts[]`에 등록된 종목). 3거래일 추적관찰이 끝나도 일정이 살아 있으면 이 탭에서 계속 추적합니다.
+- **상태:** `alive`(일정 살아있음) / `long_term`(중장기 일정) / `done`(일정 종료) / `canceled`(연기·철회). 정해진 날짜가 없는 단발성 테마·수급 급등주는 `none`(탭 기본 목록에서 제외)
+- **D-day:** 카드의 `nextDate`와 오늘 날짜로 앱에서 자동 계산(`D-N` / `D-DAY` / 지난 일정은 `경과`, `nextDate`가 없으면 `일정 미정`)
+- **날짜 원칙:** 공시·언론 보도로 확인된 날짜만 기재하며, 확인되지 않은 날짜는 지어내지 않습니다.
+
 ### 영웅문4 [0150] 조건검색식
 
 `(A and B) or (C and D) or (E and F)` — 괄호 필수, 대상변경에서 ETF/ETN·스팩·우선주·관리종목 제외 체크
@@ -33,6 +40,7 @@
 
 ## 다운로드 (APK)
 
+- 현재 버전: **v1.4.0** (일정 탭 추가 · `versionCode 5`)
 - 최신 APK: [krx-gainers-viewer.apk](https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest/download/krx-gainers-viewer.apk)
 - 릴리스 페이지: <https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest>
 - GitHub Actions 빌드 기록: <https://github.com/blissjun2-lab/krx-gainers-viewer/actions>
@@ -52,7 +60,12 @@
   - 필터 칩: `±5% 이내만`(기본) / `전체 추적 (D+1~3)` / `D+1` / `D+2` / `D+3`
   - 카드: `D+N` 배지, D0·현재 종가, D0 대비 등락률, `±5%` 밴드 게이지 바, `±5% 이내`/`이탈`/`대기` 배지, 급등일 이슈, 탭 → **네이버 증권 바로가기**
   - 종가 반영 전에는 `대기` 상태로 표시되며, 장 마감 집계가 반영되면 자동으로 판정됩니다.
-- **조건·안내 탭**: 조건식(A/B/C)·대상·영웅문4 [0150] 조건식·추적관찰 규칙·데이터 주소·마지막 갱신 시각
+- **일정 탭 (v1.4.0)**: 테마·공시·기업 일정이 아직 남아 있는 종목만 계속 모아 보는 탭 (하단 탭 `급등주 / 추적관찰 / 일정 / 조건·안내`)
+  - 필터 칩: `살아있음`(기본, `alive`+`long_term`) / `중장기` / `전체` / `종료·철회`
+  - 정렬: `가까운 일정순`(기본, D-day) / `최신 급등일순`
+  - 카드: 종목명·코드·시장, **D-day 배지**(오늘 날짜로 자동 계산, 지난 일정은 `경과`), 상태 배지(`일정 살아있음`/`중장기 일정`/`일정 종료`/`연기·철회`), 일정 날짜·제목·상세, `milestones` 칩, 리스크 메모, 급등일(D0)·종가, 탭 → 상세·차트·네이버 증권
+  - 급등주·추적관찰 카드에도 일정이 살아 있으면 작은 배지(`📅 D-N` / `📅 중장기`)가 붙습니다.
+- **조건·안내 탭**: 조건식(A/B/C)·대상·영웅문4 [0150] 조건식·추적관찰 규칙·일정 규칙·데이터 주소·마지막 갱신 시각
 - **새로고침**: GitHub raw의 `data/gainers.json`을 내려받아 앱 재설치 없이 최신 거래일을 추가로 표시.
   네트워크가 없거나 실패하면 앱에 내장된 `assets/gainers.json` 데이터로 자동 대체됩니다.
 
@@ -81,7 +94,8 @@
           "name": "데스틴파워", "code": "273940", "market": "코스닥",
           "changePct": 44.5, "close": 8670, "valueEok": 10322,
           "upperLimit": false, "newListing": true,
-          "summary": "한 줄 이슈", "issue": "상세 이슈", "keywords": ["신규상장"]
+          "summary": "한 줄 이슈", "issue": "상세 이슈", "keywords": ["신규상장"],
+          "catalyst": { "status": "alive", "nextDate": "2027-01-22", "dateText": "2027-01-22 (1개월)", "title": "1개월 보호예수 해제" }
         }
       ]
     }
@@ -98,7 +112,21 @@
         "summary": "급등일 한 줄 이슈"
       }
     ]
-  }
+  },
+  "catalysts": [
+    {
+      "code": "114190", "name": "강원에너지", "market": "코스닥",
+      "baseDate": "2026-12-30", "baseClose": 10490,
+      "status": "alive", "label": "일정 살아있음",
+      "nextDate": "2027-02-10",
+      "dateText": "2027-02-10 임시주총 · 03-12 합병기일 · 03-29 신주상장",
+      "title": "강원이솔루션 흡수합병 — 임시주총·합병기일·합병신주 상장",
+      "detail": "근거·주의사항 한 줄 요약",
+      "milestones": [ { "date": "2027-02-10", "label": "임시주주총회" } ],
+      "riskNote": "합병신주 발행으로 기존 주주 지분 약 21.6% 희석",
+      "source": "DART 주요사항보고서 2026-12-29 · 뉴스핌 2026-12-30"
+    }
+  ]
 }
 ```
 
@@ -107,11 +135,13 @@
 - `upperLimit: true`(상한가), `newListing: true`(상장 첫날)이면 해당 배지가 붙고 `상한가·신규상장` 필터에 잡힙니다.
 - `valueNote`가 있으면 표시용 거래대금 문자열로 우선 사용합니다(예: `1,771~1,774억`).
 - `tracking`: 급등 후 3거래일 ±5% 추적관찰. `items[]`는 `code`·`baseDate`·`baseClose`·`dayOffset(1~3)`가 필수이고, `currentDate`·`currentClose`·`diffPct`·`inBand`는 종가 확인 후 채웁니다(null이면 앱에서 `대기`로 표시). `diffPct`가 없고 `currentClose`가 있으면 앱이 `(currentClose - baseClose) / baseClose × 100`으로 계산합니다. 생략·빈 배열이어도 정상 동작합니다.
+- `catalysts[]` (v1.4.0): 일정 탭 데이터. `code`·`name`·`label`·`status`(`alive`/`long_term`/`done`/`canceled`)·`dateText`·`title`이 필수이고, `baseDate`·`baseClose`·`nextDate`(YYYY-MM-DD 또는 null)·`detail`·`milestones[{date,label}]`·`riskNote`·`source`는 선택입니다. 생략·빈 배열이어도 정상 동작합니다.
+- `days[].items[].catalyst` (선택): 기존 급등주·추적관찰 카드의 작은 일정 배지용 요약 `{ status: "alive"|"long_term"|"none"|"done"|"canceled", nextDate, dateText, title }`. `status: "none"`이면 배지가 붙지 않고 일정 탭 기본 목록에서도 제외됩니다.
 
 ## 데이터 업데이트
 
-1. `data/gainers.json`의 `days`에 새 거래일을 추가 (최신이 앞에 오지 않아도 앱이 날짜 내림차순으로 정렬합니다)
-2. `python3 tools/sync_assets.py` 실행 → `app/src/main/assets/gainers.json`, `gainers.js` 재생성
+1. `data/gainers.json`의 `days`에 새 거래일을 추가 (최신이 앞에 오지 않아도 앱이 날짜 내림차순으로 정렬합니다). 일정이 있는 종목은 `catalysts[]`와 각 `items[].catalyst`도 함께 갱신합니다
+2. `python3 tools/sync_assets.py` 실행 → `app/src/main/assets/gainers.json`, `gainers.js` 재생성 (`catalysts[]`·`items[].catalyst`도 검증·동기화)
 3. `main`에 커밋·푸시하면 GitHub Actions가 APK를 다시 빌드하고 `latest` 릴리스의 APK를 자동으로 갱신
 4. 이미 설치된 앱은 **새로고침** 버튼(또는 다음 실행 시 자동)으로 `data/gainers.json` 최신 내용을 반영
 

@@ -1018,6 +1018,100 @@
   .toast.warn { background: #92400E; }
   .toast.info { background: #7F1D1D; }
 
+  /* ---------- Market alert badges & cutline box (시장경보 · 커트라인, v1.5.0) ---------- */
+  .badge.al-normal { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 600; font-size: 10.5px; }
+  .badge.al-caution { background: #FEF3C7; color: #92400E; }
+  .badge.al-warning_notice { background: #FFEDD5; color: #C2410C; }
+  .badge.al-warning { background: #FEE2E2; color: #B91C1C; }
+  .badge.al-risk_notice { background: #FECACA; color: #991B1B; }
+  .badge.al-risk { background: #DC2626; color: #fff; }
+  .badge.al-halt_notice { background: #7F1D1D; color: #fff; }
+  .badge.al-halted { background: #4C1D95; color: #fff; }
+  .badge.al-soon {
+    background: var(--accent); color: #fff; font-weight: 800;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, .16);
+  }
+  .badge.al-soon.al-soon-halt { background: #4C1D95; box-shadow: 0 0 0 2px rgba(76, 29, 149, .16); }
+  @media (prefers-color-scheme: dark) {
+    .badge.al-caution { background: #3A2E0C; color: #FCD34D; }
+    .badge.al-warning_notice { background: #3B2410; color: #FDBA74; }
+    .badge.al-warning { background: #3B1919; color: #FCA5A5; }
+    .badge.al-risk_notice { background: #451A1A; color: #F87171; }
+    .badge.al-soon { background: #DC2626; color: #fff; }
+    .badge.al-soon.al-soon-halt { background: #5B21B6; }
+  }
+
+  .al-box {
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-left: 4px solid var(--line);
+    border-radius: 11px;
+    padding: 8px 10px 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .al-box.al-box-caution { border-left-color: #D97706; }
+  .al-box.al-box-warning_notice { border-left-color: #EA580C; }
+  .al-box.al-box-warning { border-left-color: #DC2626; }
+  .al-box.al-box-risk_notice, .al-box.al-box-risk { border-left-color: #B91C1C; background: var(--accent-soft); }
+  .al-box.al-box-halt_notice, .al-box.al-box-halted { border-left-color: #6D28D9; background: #F5F3FF; }
+  @media (prefers-color-scheme: dark) {
+    .al-box.al-box-risk_notice, .al-box.al-box-risk { background: #331616; }
+    .al-box.al-box-halt_notice, .al-box.al-box-halted { background: #211A3A; }
+  }
+  .al-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; }
+  .al-badge {
+    flex: none;
+    font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px 2px;
+    background: var(--gray-bg); color: var(--gray-fg);
+  }
+  .al-badge.al-b-caution { background: #FEF3C7; color: #92400E; }
+  .al-badge.al-b-warning_notice { background: #FFEDD5; color: #C2410C; }
+  .al-badge.al-b-warning { background: #FEE2E2; color: #B91C1C; }
+  .al-badge.al-b-risk_notice { background: #FECACA; color: #991B1B; }
+  .al-badge.al-b-risk { background: #DC2626; color: #fff; }
+  .al-badge.al-b-halt_notice { background: #7F1D1D; color: #fff; }
+  .al-badge.al-b-halted { background: #4C1D95; color: #fff; }
+  .al-badge.al-b-soon { background: var(--accent); color: #fff; }
+  .al-badge.al-b-halt { background: #4C1D95; }
+  @media (prefers-color-scheme: dark) {
+    .al-badge.al-b-caution { background: #3A2E0C; color: #FCD34D; }
+    .al-badge.al-b-warning_notice { background: #3B2410; color: #FDBA74; }
+    .al-badge.al-b-warning { background: #3B1919; color: #FCA5A5; }
+    .al-badge.al-b-risk_notice { background: #451A1A; color: #F87171; }
+    .al-badge.al-b-soon { background: #DC2626; }
+    .al-badge.al-b-halt { background: #5B21B6; }
+  }
+  .al-detail { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  .al-cut-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 5px; }
+  .al-cut-k { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .al-cut-v { font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; }
+  .al-cut-v.muted { color: var(--muted); font-size: 12.5px; }
+  .al-cut-pct { font-size: 11.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .al-cut-row.reach .al-cut-v { color: var(--accent-2); }
+  .al-tag { flex: none; font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px 2px; }
+  .al-tag.reach { background: var(--accent-soft); color: var(--accent-2); }
+  .al-tag.far { background: var(--gray-bg); color: var(--muted); }
+
+  .al-detail-box {
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    padding: 8px 10px 9px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .al-d-row { display: flex; gap: 8px; padding: 3px 0; }
+  .al-d-k { flex: none; width: 62px; font-size: 11px; font-weight: 700; color: var(--muted); padding-top: 1px; }
+  .al-d-v { min-width: 0; color: var(--text-2); font-weight: 500; }
+  .al-d-v b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .al-d-note { display: inline-block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .alert-foot { margin: 10px 3px 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .alert-chips { margin-top: 1px; }
+
   @media (min-width: 640px) {
     .mkt-row { grid-template-columns: 1fr 1fr; }
     .track-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1075,6 +1169,7 @@
 
     <div class="filters">
       <div class="chips" id="filterChips"></div>
+      <div class="chips alert-chips" id="alertChips" aria-label="시장경보 필터"></div>
       <div class="sort-row">
         <div class="sort-group" id="sortGroup" role="group" aria-label="정렬">
           <button type="button" data-sort="change_desc" class="active">등락률순</button>
@@ -1102,6 +1197,7 @@
 
     <div id="cardList" class="list"></div>
     <div id="emptyState" class="empty" hidden>조건에 맞는 종목이 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>
+    <p class="alert-foot" id="alertFootGainers"></p>
   </section>
 
   <!-- ================= 추적관찰 탭 ================= -->
@@ -1117,6 +1213,7 @@
 
     <div class="filters">
       <div class="chips" id="trackChips"></div>
+      <div class="chips alert-chips" id="trackAlertChips" aria-label="시장경보 필터"></div>
       <div class="result-line">
         <span id="trackResultCount">–</span>
         <span id="trackFilterNote"></span>
@@ -1125,6 +1222,7 @@
 
     <div id="trackList" class="list"></div>
     <div id="trackEmpty" class="empty" hidden></div>
+    <p class="alert-foot" id="alertFootTrack"></p>
   </section>
 
   <!-- ================= 일정 탭 ================= -->
@@ -1154,6 +1252,7 @@
 
     <div id="catList" class="list"></div>
     <div id="catEmpty" class="empty" hidden></div>
+    <p class="alert-foot" id="alertFootCat"></p>
   </section>
 
   <!-- ================= 조건·안내 탭 ================= -->
@@ -1179,6 +1278,9 @@
 
     <h2 class="sec-title">일정(카탈리스트) 탭</h2>
     <div class="card market-card" id="catalystInfo"></div>
+
+    <h2 class="sec-title">시장경보 · 다음 거래일 커트라인 <span class="muted">KRX 시장감시규정 · KIND 공시 기준</span></h2>
+    <div class="card market-card" id="alertInfo"></div>
 
     <h2 class="sec-title">데이터 · 새로고침</h2>
     <div class="card market-card" id="dataInfo"></div>
@@ -1240,13 +1342,15 @@
     source: 'none',      // 'bundled' | 'live' | 'fallback' | 'none'
     date: null,
     datePicked: false,   // 사용자가 날짜 칩을 직접 골랐는지 (새로고침 시 최신 거래일로 이동할지 판단)
-    filter: 'all',       // 'all' | 'condA' | 'condB' | 'special'
+    filter: 'all',       // 'all' | 'condA' | 'condB' | 'condC' | 'special'
+    alertFilter: 'all',  // 'all' | 'alerted' | 'warningSoon' | 'caution' | 'warningRisk'
     sort: 'change_desc', // 'change_desc' | 'value_desc' | 'theme'
     query: '',
     allPeriod: false,
     expanded: {},
     chartModes: {},      // 카드 키('g:날짜:코드' | 't:추적키') → 'day' | 'week' | 'month' | 'minute'
     trackFilter: 'inBand', // 'inBand' | 'all' | 'd1' | 'd2' | 'd3'
+    trackAlertFilter: 'all', // 'all' | 'alerted' | 'warningSoon' | 'caution' | 'warningRisk'
     trackExpanded: {},
     catFilter: 'alive',   // 'alive'(살아있음: alive+long_term) | 'long_term' | 'all' | 'closed'
     catSort: 'dday',      // 'dday' | 'recent'
@@ -1431,6 +1535,9 @@
     for (var i = 0; i < data.days.length; i++) {
       var d = data.days[i];
       if (!d || !d.date || !Array.isArray(d.items)) continue;
+      for (var j = 0; j < d.items.length; j++) {
+        if (d.items[j] && typeof d.items[j] === 'object') d.items[j].alert = normAlert(d.items[j].alert);
+      }
       days.push(d);
     }
     if (!days.length) return null;
@@ -1547,7 +1654,8 @@
         issue: x.issue || (info && info.issue) || '',
         keywords: Array.isArray(x.keywords) ? x.keywords : ((info && info.keywords) || []),
         theme: x.theme || (info && info.theme) || '',
-        themes: Array.isArray(x.themes) ? x.themes : ((info && info.themes) || [])
+        themes: Array.isArray(x.themes) ? x.themes : ((info && info.themes) || []),
+        alert: normAlert(x.alert)
       });
     }
 
@@ -1607,7 +1715,8 @@
         riskNote: c.riskNote || '',
         source: c.source || '',
         theme: (info && info.theme) || '',
-        themes: (info && info.themes) || []
+        themes: (info && info.themes) || [],
+        alert: normAlert(c.alert)
       });
     }
     return out;
@@ -1691,6 +1800,231 @@
         '" title="' + esc((itemCatalyst.title || '') + (itemCatalyst.dateText ? ' · ' + itemCatalyst.dateText : '')) + '">' + esc(txt) + '</span>';
     }
     return '';
+  }
+
+  /* ---------------- 시장경보 · 다음 거래일 커트라인 (v1.5.0) ---------------- */
+
+  var ALERT_STATUS_ORDER = ['normal', 'caution', 'warning_notice', 'warning', 'risk_notice', 'risk', 'halt_notice', 'halted', 'unknown'];
+  var ALERT_WARN_STATUSES = ['warning_notice', 'warning', 'risk_notice', 'risk', 'halt_notice', 'halted'];
+  var ALERT_LABELS = {
+    normal: '정상', caution: '투자주의', warning_notice: '경고예고', warning: '투자경고',
+    risk_notice: '위험예고', risk: '투자위험', halt_notice: '정지예고', halted: '거래정지', unknown: '확인 전'
+  };
+  var ALERT_FILTERS = [
+    ['all', '전체'],
+    ['alerted', '경보·예고'],
+    ['warningSoon', '경고임박'],
+    ['caution', '주의'],
+    ['warningRisk', '경고·위험·정지']
+  ];
+  var ALERT_FOOT_DEFAULT = '※ 공개 주가 요건 기준 참고치 · 계좌 관여율 기반 투자주의/불건전요건 사전 예측 제외';
+
+  function normCutline(c) {
+    if (!c || typeof c !== 'object') return null;
+    var p = num(c.price);
+    if (isNaN(p) || p <= 0) return null;
+    return {
+      price: p,
+      pctFromClose: num(c.pctFromClose),
+      rule: String(c.rule || ''),
+      reachableTomorrow: !!c.reachableTomorrow,
+      note: String(c.note || '')
+    };
+  }
+
+  function normAlert(a) {
+    if (!a || typeof a !== 'object') return null;
+    var st = String(a.status || 'unknown');
+    if (ALERT_STATUS_ORDER.indexOf(st) < 0) st = 'unknown';
+    var rank = num(a.top100Rank);
+    return {
+      status: st,
+      label: String(a.label || ALERT_LABELS[st] || ''),
+      detail: String(a.detail || ''),
+      asOf: String(a.asOf || ''),
+      targetDate: String(a.targetDate || ''),
+      source: String(a.source || ''),
+      top100Excluded: !!a.top100Excluded,
+      top100Rank: isNaN(rank) ? null : rank,
+      warningCutline: normCutline(a.warningCutline),
+      haltCutline: normCutline(a.haltCutline)
+    };
+  }
+
+  function alertIsActive(alert) {
+    return !!alert && alert.status !== 'normal' && alert.status !== 'unknown';
+  }
+
+  function alertWarningSoon(alert) {
+    return !!(alert && alert.warningCutline && alert.warningCutline.reachableTomorrow);
+  }
+
+  function alertHaltSoon(alert) {
+    return !!(alert && alert.haltCutline && alert.haltCutline.reachableTomorrow);
+  }
+
+  function passesAlertFilter(alert, f) {
+    if (!f || f === 'all') return true;
+    if (!alert) return false;
+    if (f === 'alerted') return alertIsActive(alert);
+    if (f === 'warningSoon') return alertWarningSoon(alert) || alertHaltSoon(alert);
+    if (f === 'caution') return alert.status === 'caution';
+    if (f === 'warningRisk') return ALERT_WARN_STATUSES.indexOf(alert.status) >= 0;
+    if (f === 'haltSoon') return alertHaltSoon(alert);
+    return true;
+  }
+
+  function alertFilterLabel(f) {
+    for (var i = 0; i < ALERT_FILTERS.length; i++) {
+      if (ALERT_FILTERS[i][0] === f) return ALERT_FILTERS[i][1];
+    }
+    return '전체';
+  }
+
+  function alertCounts(items, getAlert) {
+    var c = {};
+    for (var n = 0; n < ALERT_FILTERS.length; n++) c[ALERT_FILTERS[n][0]] = 0;
+    for (var i = 0; i < items.length; i++) {
+      var a = getAlert(items[i]);
+      for (var k = 0; k < ALERT_FILTERS.length; k++) {
+        if (passesAlertFilter(a, ALERT_FILTERS[k][0])) c[ALERT_FILTERS[k][0]]++;
+      }
+    }
+    return c;
+  }
+
+  function fmtPct1(v) {
+    var n = num(v);
+    if (isNaN(n)) return '-';
+    return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
+  }
+
+  function alertSummary() {
+    var map = {}, order = [];
+    function add(code, name, alert) {
+      if (!alert) return;
+      var key = String(code || name || '');
+      if (!map[key]) { map[key] = { code: key, name: name || key, alert: alert }; order.push(key); }
+      else if (alertIsActive(alert) && !alertIsActive(map[key].alert)) map[key].alert = alert;
+    }
+    var days = (S.data && S.data.days) || [];
+    if (days.length) {
+      var its = days[0].items || [];
+      for (var i = 0; i < its.length; i++) add(its[i].code, its[i].name, its[i].alert);
+    }
+    var tr = (S.data && S.data.tracking && S.data.tracking.items) || [];
+    for (var j = 0; j < tr.length; j++) add(tr[j].code, tr[j].name, tr[j].alert);
+    var cats = getCatalysts();
+    for (var k = 0; k < cats.length; k++) add(cats[k].code, cats[k].name, cats[k].alert);
+    var out = { total: order.length, active: 0, soon: 0, caution: 0, warning: 0, warningNotice: 0, top100: [] };
+    for (var n = 0; n < order.length; n++) {
+      var a = map[order[n]].alert;
+      if (alertIsActive(a)) out.active++;
+      if (alertWarningSoon(a) || alertHaltSoon(a)) out.soon++;
+      if (a.status === 'caution') out.caution++;
+      if (a.status === 'warning') out.warning++;
+      if (a.status === 'warning_notice') out.warningNotice++;
+      if (a.top100Excluded) out.top100.push(map[order[n]].name);
+    }
+    return out;
+  }
+
+  function alertFootText() {
+    var m = (S.data && S.data.meta) || {};
+    return m.alertNote || ALERT_FOOT_DEFAULT;
+  }
+
+  function renderAlertFoots() {
+    var text = alertFootText();
+    var ids = ['alertFootGainers', 'alertFootTrack', 'alertFootCat'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) el.textContent = text;
+    }
+  }
+
+  /* 종목명 바로 옆 배지: 경보 상태 + 경고임박 / 정지임박 */
+  function alertBadgesHTML(alert) {
+    if (!alert) return '';
+    var out = '';
+    if (alert.status === 'normal' || alert.status === 'unknown') {
+      out += '<span class="badge al-normal" title="KRX 시장경보 없음' +
+        (alert.asOf ? ' · ' + esc(dotDate(alert.asOf)) + ' 기준' : '') + '">' + esc(alert.label) + '</span>';
+    } else {
+      out += '<span class="badge al-' + esc(alert.status) + '" title="' + esc(alert.detail) + '">' + esc(alert.label) + '</span>';
+    }
+    if (alertWarningSoon(alert)) {
+      out += '<span class="badge al-soon" title="다음 거래일 상한가 내 경고 기준가 도달 가능">경고임박</span>';
+    }
+    if (alertHaltSoon(alert)) {
+      out += '<span class="badge al-soon al-soon-halt" title="다음 거래일 상한가 내 정지 기준가 도달 가능">정지임박</span>';
+    }
+    return out;
+  }
+
+  function alertCutRowHTML(kindLabel, cut) {
+    var reach = !!cut.reachableTomorrow;
+    return '<div class="al-cut-row' + (reach ? ' reach' : '') + '">' +
+      '<span class="al-cut-k">' + esc(kindLabel) + '</span>' +
+      '<span class="al-cut-v">' + esc(fmtClose(cut.price)) + '</span>' +
+      '<span class="al-cut-pct">(' + esc(fmtPct1(cut.pctFromClose)) + ', ' + esc(cut.rule) + ')</span>' +
+      '<span class="al-tag ' + (reach ? 'reach' : 'far') + '">' + (reach ? '상한가 내 도달 가능' : '상한가 밖') + '</span>' +
+    '</div>';
+  }
+
+  /* 카드에서 접지 않아도 바로 보이는 경보·커트라인 박스 */
+  function alertBoxHTML(alert) {
+    if (!alert) return '';
+    var html = '<div class="al-box al-box-' + esc(alert.status) + '">';
+    html += '<div class="al-head">' +
+      '<span class="al-badge al-b-' + esc(alert.status) + '">' + esc(alert.label) + '</span>' +
+      (alertWarningSoon(alert) ? '<span class="al-badge al-b-soon">경고임박</span>' : '') +
+      (alertHaltSoon(alert) ? '<span class="al-badge al-b-soon al-b-halt">정지임박</span>' : '') +
+      (alert.detail ? '<span class="al-detail">' + esc(alert.detail) + '</span>' : '') +
+    '</div>';
+    if (alert.warningCutline) {
+      if (alert.top100Excluded) {
+        html += '<div class="al-cut-row"><span class="al-cut-k">다음 거래일 경고 기준가</span>' +
+          '<span class="al-cut-v muted">제외</span>' +
+          '<span class="al-cut-pct">시총 상위 100위 이내 — 투자경고 지정·예고 대상 아님</span></div>';
+      } else {
+        html += alertCutRowHTML('다음 거래일 경고 기준가', alert.warningCutline);
+      }
+    }
+    if (alert.haltCutline) html += alertCutRowHTML('정지 기준가', alert.haltCutline);
+    html += '</div>';
+    return html;
+  }
+
+  /* 펼친 상세: 기준·사유·근거까지 */
+  function alertDetailHTML(alert) {
+    if (!alert) return '';
+    var rows = '';
+    rows += '<div class="al-d-row"><span class="al-d-k">경보 상태</span><span class="al-d-v"><b>' + esc(alert.label) + '</b>' +
+      (alert.detail ? ' · ' + esc(alert.detail) : '') + '</span></div>';
+    rows += '<div class="al-d-row"><span class="al-d-k">기준</span><span class="al-d-v">' +
+      esc(alert.asOf ? dotDate(alert.asOf) + ' 종가' : '-') +
+      (alert.targetDate ? ' · 대상 거래일 ' + esc(dotDate(alert.targetDate)) : '') + '</span></div>';
+    if (alert.warningCutline) {
+      rows += '<div class="al-d-row"><span class="al-d-k">경고 기준가</span><span class="al-d-v"><b>' +
+        esc(fmtClose(alert.warningCutline.price)) + '</b> (' + esc(fmtPct1(alert.warningCutline.pctFromClose)) + ', ' + esc(alert.warningCutline.rule) + ') ' +
+        (alert.top100Excluded
+          ? '<span class="al-tag far">시총 100위 내 제외</span>'
+          : '<span class="al-tag ' + (alert.warningCutline.reachableTomorrow ? 'reach' : 'far') + '">' +
+            (alert.warningCutline.reachableTomorrow ? '상한가 내 도달 가능' : '상한가 밖') + '</span>') +
+        (alert.warningCutline.note ? '<br><span class="al-d-note">' + esc(alert.warningCutline.note) + '</span>' : '') +
+        '</span></div>';
+    }
+    if (alert.haltCutline) {
+      rows += '<div class="al-d-row"><span class="al-d-k">정지 기준가</span><span class="al-d-v"><b>' +
+        esc(fmtClose(alert.haltCutline.price)) + '</b> (' + esc(fmtPct1(alert.haltCutline.pctFromClose)) + ', ' + esc(alert.haltCutline.rule) + ') ' +
+        '<span class="al-tag ' + (alert.haltCutline.reachableTomorrow ? 'reach' : 'far') + '">' +
+        (alert.haltCutline.reachableTomorrow ? '상한가 내 도달 가능' : '상한가 밖') + '</span>' +
+        (alert.haltCutline.note ? '<br><span class="al-d-note">' + esc(alert.haltCutline.note) + '</span>' : '') +
+        '</span></div>';
+    }
+    if (alert.source) rows += '<div class="al-d-row"><span class="al-d-k">근거</span><span class="al-d-v">' + esc(alert.source) + '</span></div>';
+    return '<div class="al-detail-box"><div class="l-desc-label">경보 · 커트라인 상세</div>' + rows + '</div>';
   }
 
   function totalItems(data) {
@@ -1798,7 +2132,7 @@
       var items = day.items || [];
       var arr = [];
       for (var j = 0; j < items.length; j++) {
-        if (passesFilter(items[j]) && passesQuery(items[j], q)) arr.push(items[j]);
+        if (passesFilter(items[j]) && passesAlertFilter(items[j].alert, S.alertFilter) && passesQuery(items[j], q)) arr.push(items[j]);
       }
       arr.sort(compareItems);
       if (arr.length) groups.push({ day: day, items: arr });
@@ -1905,6 +2239,28 @@
       return '<button type="button" class="chip' + (S.filter === it[0] ? ' active' : '') +
         '" data-filter="' + it[0] + '">' + esc(it[1]) +
         '<span class="chip-count">' + it[2] + '</span></button>';
+    }).join('');
+  }
+
+  function renderAlertChips() {
+    var days = scopeDays();
+    var items = [];
+    for (var i = 0; i < days.length; i++) items = items.concat(days[i].items || []);
+    var c = alertCounts(items, function (x) { return x.alert; });
+    $('alertChips').innerHTML = ALERT_FILTERS.map(function (f) {
+      return '<button type="button" class="chip' + (S.alertFilter === f[0] ? ' active' : '') +
+        '" data-alert-filter="' + f[0] + '">' + esc(f[1]) +
+        '<span class="chip-count">' + (c[f[0]] || 0) + '</span></button>';
+    }).join('');
+  }
+
+  function renderTrackAlertChips() {
+    var tr = getTracking();
+    var c = alertCounts(tr.items, function (x) { return x.alert; });
+    $('trackAlertChips').innerHTML = ALERT_FILTERS.map(function (f) {
+      return '<button type="button" class="chip' + (S.trackAlertFilter === f[0] ? ' active' : '') +
+        '" data-track-alert-filter="' + f[0] + '">' + esc(f[1]) +
+        '<span class="chip-count">' + (c[f[0]] || 0) + '</span></button>';
     }).join('');
   }
 
@@ -2463,6 +2819,7 @@
       '<div class="s-top">' +
         '<div class="s-name-wrap">' +
           '<span class="s-name">' + esc(x.name) + '</span>' +
+          alertBadgesHTML(x.alert) +
           '<span class="s-code">' + esc(x.code) + '</span>' +
           (x.market ? '<span class="mkt-badge">' + esc(x.market) + '</span>' : '') +
           (showDate ? '<span class="mkt-badge date-badge">' + esc(shortDotDate(day.date)) + '</span>' : '') +
@@ -2470,6 +2827,7 @@
         '<span class="s-pct ' + pctClass(x.changePct) + '">' + esc(fmtPct(x.changePct)) + '</span>' +
       '</div>' +
       '<div class="s-badges">' + badges + '</div>' +
+      alertBoxHTML(x.alert) +
       '<div class="s-price-row">' +
         '<div class="s-price"><span class="lbl">종가</span>' + esc(fmtClose(x.close)) + '</div>' +
         '<div class="s-value"><span class="lbl">거래대금</span><b>' + esc(x.valueNote || fmtEok(x.valueEok)) + '</b></div>' +
@@ -2483,6 +2841,7 @@
         '<div class="l-desc-label">이슈 상세</div>' +
         '<p>' + esc(x.issue || '') + '</p>' +
         (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        alertDetailHTML(x.alert) +
         chartPanelHTML(x.code, chartKey, x.name, open) +
         '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
       '</div>' +
@@ -2558,6 +2917,7 @@
     var parts = [];
     parts.push(S.allPeriod ? ('전체 기간 ' + ((S.data.days || []).length) + '거래일') : dayLabel(currentDay()));
     parts.push(filterLabel());
+    if (S.alertFilter !== 'all') parts.push('경보: ' + alertFilterLabel(S.alertFilter));
     parts.push(S.sort === 'value_desc' ? '거래대금순' : (S.sort === 'theme' ? '테마별' : '등락률순'));
     if (q) parts.push('"' + q + '" 검색');
     $('activeFilterNote').textContent = parts.join(' · ');
@@ -2628,6 +2988,17 @@
       infoRow('유지 판정', 'D0 종가 대비 <b>-' + esc(fmtBand(tr.bandPct)) + '% ~ +' + esc(fmtBand(tr.bandPct)) + '%</b> 이내 (|등락률| ≤ ' + esc(fmtBand(tr.bandPct)) + '%)') +
       infoRow('현재', '기준 급등일 ' + esc(tr.asOfDate ? dotDate(tr.asOfDate) : '-') + ' · 전체 ' + esc(tc.all) + '건 · ±' + esc(fmtBand(tr.bandPct)) + '% 이내 ' + esc(tc.inBand) + '건 · 대기 ' + esc(tc.wait) + '건') +
       '<div class="info-note">※ 급등 조건을 충족한 급등주만 추적관찰에 포함되며, 투자 권유가 아닙니다.</div>';
+
+    var al = alertSummary();
+    $('alertInfo').innerHTML =
+      infoRow('경보 단계', '정상 → 투자주의 → (지정예고) 투자경고 → (지정예고) 투자위험 → 매매거래정지 <span class="muted">(KRX 시장감시규정 제5조의2·5조의3)</span>') +
+      infoRow('경고 기준가', '3일 전 종가×2.00 · 5일 전 종가×1.60 · 15일 전 종가×2.00 · 투자주의 반복(15일 중 5일↑) 15일 전×1.75 <span class="muted">— 모두 당일 종가가 직전 15거래일 최고가이고 전일 시총 100위 밖일 때. 종목의 기준 거래일은 다음 거래일(' + esc(m.alertTargetDate ? dotDate(m.alertTargetDate) : '-') + ')</span>') +
+      infoRow('예고·재지정', '종목별 실제 KIND 공시 조건을 반영 — 경고 재지정 예고는 2일 전 종가×1.40 &amp; 지정·해제 전일 종가 초과 · 지정예고는 예고된 급등 유형(3일 100% / 5일 60% / 15일 100%)의 기준 사용') +
+      infoRow('정지 기준가', '투자경고 상태에서 2일 전 종가×1.40 이상 &amp; 경고 지정 전일 종가 초과 시 다음 거래일 1일 매매거래정지 <span class="muted">(거래정지 예고는 투자경고 중인 종목에만 표시)</span>') +
+      infoRow('도달 가능', '다음 거래일 상한가(직전 종가×1.30, 호가단위 절사) 이내면 <b>경고임박·정지임박</b> 배지 — 실제 충족은 당일 종가 기준이며 지수 대비 상승률 배수·시총 순위 조건을 함께 충족해야 합니다') +
+      infoRow('시총 100위', '전일 시가총액 순위 상위 100위 이내 종목은 투자경고 지정·지정예고 대상에서 제외합니다' + (al.top100.length ? ' <span class="muted">(' + esc(al.top100.join(', ')) + ')</span>' : '')) +
+      infoRow('기준', esc(m.alertAsOf ? dotDate(m.alertAsOf) : '-') + ' 폐장 종가 · 대상 거래일 ' + esc(m.alertTargetDate ? dotDate(m.alertTargetDate) : '-') + ' · 확인 종목 <b>' + esc(al.total) + '개</b> — 경보·예고 <b>' + esc(al.active) + '</b> · 경고임박 <b>' + esc(al.soon) + '</b> · 주의 ' + esc(al.caution) + ' · 경고 ' + esc(al.warning)) +
+      '<div class="info-note">' + esc(alertFootText()) + '</div>';
 
     var ccount = catCounts();
     $('catalystInfo').innerHTML =
@@ -2813,6 +3184,7 @@
       '<div class="s-top">' +
         '<div class="s-name-wrap">' +
           '<span class="s-name">' + esc(x.name) + '</span>' +
+          alertBadgesHTML(x.alert) +
           '<span class="s-code">' + esc(x.code) + '</span>' +
           (x.market ? '<span class="mkt-badge">' + esc(x.market) + '</span>' : '') +
           '<span class="mkt-badge date-badge">D+' + esc(x.dayOffset) + '</span>' +
@@ -2824,6 +3196,7 @@
         themeBadgeHTML(x.theme, x.themes) +
         catalystBadgeHTML(x.code, null) +
       '</div>' +
+      alertBoxHTML(x.alert) +
       '<div class="t-prices">' +
         '<div class="t-price base"><span class="k">급등일(D0) ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 종가</span><span class="v">' + esc(fmtClose(x.baseClose)) + '</span></div>' +
         '<div class="t-price cur"><span class="k">' + esc(curLabel) + '</span><span class="v">' + esc(curVal) + '</span></div>' +
@@ -2851,6 +3224,7 @@
       '<div class="s-desc">' +
         (x.issue ? '<div class="l-desc-label">급등일 이슈 상세</div><p>' + esc(x.issue) + '</p>' : '') +
         (kws ? '<div class="tags">' + kws + '</div>' : '') +
+        alertDetailHTML(x.alert) +
         chartPanelHTML(x.code, chartKey, x.name, open) +
         '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(x.name) + ' 보기 ↗</a>' +
       '</div>' +
@@ -2862,13 +3236,14 @@
     var c = trackCounts(tr);
     var arr = [];
     for (var i = 0; i < tr.items.length; i++) {
-      if (passesTrackFilter(tr.items[i], S.trackFilter)) arr.push(tr.items[i]);
+      if (passesTrackFilter(tr.items[i], S.trackFilter) && passesAlertFilter(tr.items[i].alert, S.trackAlertFilter)) arr.push(tr.items[i]);
     }
     $('trackResultCount').textContent = '총 ' + arr.length + '종목' + (arr.length !== c.all ? ' / 전체 ' + c.all + '건' : '');
 
     var filterNote = S.trackFilter === 'inBand'
       ? ('±' + fmtBand(tr.bandPct) + '% 이내만')
       : (S.trackFilter === 'all' ? ('전체 추적 (D+1~' + tr.maxTradingDays + ')') : ('D+' + String(S.trackFilter).replace(/^d/, '')));
+    if (S.trackAlertFilter !== 'all') filterNote += ' · 경보: ' + alertFilterLabel(S.trackAlertFilter);
     $('trackFilterNote').textContent = filterNote + ' · D0 기준 ' + (tr.asOfDate ? dotDate(tr.asOfDate) : '–');
 
     var html = '';
@@ -2885,6 +3260,8 @@
     var msg = '';
     if (tr.items.length === 0) {
       msg = '아직 추적 중인 급등주가 없어요.<br>선별 조건을 충족한 급등주가 나오면 다음 거래일부터 자동으로 추적이 시작됩니다.';
+    } else if (S.trackAlertFilter !== 'all') {
+      msg = '경보 필터 <b>' + esc(alertFilterLabel(S.trackAlertFilter)) + '</b>에 맞는 추적 종목이 없어요.<br><span class="muted">‘전체’ 경보 필터나 다른 조건을 선택해 보세요.</span>';
     } else if (S.trackFilter === 'inBand') {
       if (c.wait > 0) {
         var nt = trackNoticeText(tr);
@@ -2907,6 +3284,7 @@
     renderTrackingRule();
     renderTrackSummary();
     renderTrackChips();
+    renderTrackAlertChips();
     renderTrackList();
   }
 
@@ -3037,6 +3415,7 @@
       '<div class="s-top">' +
         '<div class="s-name-wrap">' +
           '<span class="s-name">' + esc(cat.name) + '</span>' +
+          alertBadgesHTML(cat.alert) +
           '<span class="s-code">' + esc(cat.code) + '</span>' +
           (cat.market ? '<span class="mkt-badge">' + esc(cat.market) + '</span>' : '') +
         '</div>' +
@@ -3047,6 +3426,7 @@
         themeBadgeHTML(cat.theme, cat.themes) +
         (cat.dateText ? '<span class="badge cat-date">📅 ' + esc(cat.dateText) + '</span>' : '') +
       '</div>' +
+      alertBoxHTML(cat.alert) +
       '<div class="cat-box">' +
         '<div class="cat-title">' + esc(cat.title) + '</div>' +
         (cat.detail ? '<p class="cat-detail">' + esc(cat.detail) + '</p>' : '') +
@@ -3060,6 +3440,7 @@
         '<p>' + esc(cat.detail || cat.title) + '</p>' +
         (mss ? '<div class="l-desc-label" style="margin-top:9px">주요 일정</div><div class="cat-ms">' + mss + '</div>' : '') +
         (cat.source ? '<div class="cat-source">근거: ' + esc(cat.source) + '</div>' : '') +
+        alertDetailHTML(cat.alert) +
         chartPanelHTML(cat.code, chartKey, cat.name, open) +
         '<a class="naver-btn" href="' + esc(naverUrl) + '">네이버 증권에서 ' + esc(cat.name) + ' 보기 ↗</a>' +
       '</div>' +
@@ -3112,12 +3493,14 @@
     renderMarketBar();
     renderCondBanner();
     renderFilterChips();
+    renderAlertChips();
     renderSort();
     updateAllPeriodBtn();
     renderList();
     renderTracking();
     renderCatalysts();
     renderAbout();
+    renderAlertFoots();
     updateSourceStatus();
   }
 
@@ -3247,6 +3630,15 @@
       renderDates();
       renderMarketBar();
       renderFilterChips();
+      renderAlertChips();
+      renderList();
+    });
+
+    $('alertChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip[data-alert-filter]') : null;
+      if (!btn) return;
+      S.alertFilter = btn.getAttribute('data-alert-filter') || 'all';
+      renderAlertChips();
       renderList();
     });
 
@@ -3285,6 +3677,14 @@
       if (!btn) return;
       S.trackFilter = btn.getAttribute('data-track-filter') || 'inBand';
       renderTrackChips();
+      renderTrackList();
+    });
+
+    $('trackAlertChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.chip[data-track-alert-filter]') : null;
+      if (!btn) return;
+      S.trackAlertFilter = btn.getAttribute('data-track-alert-filter') || 'all';
+      renderTrackAlertChips();
       renderTrackList();
     });
 

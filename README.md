@@ -33,6 +33,25 @@
 - `days[].items[].theme`(짧은 핵심 테마명)과 선택 `themes[]`(보조 태그)를 사용하며, `전체 기간`에서는 날짜별로 같은 묶음을 보여 줍니다.
 - 이슈 없이 동반 수급으로 오른 종목도 그날의 테마로 묶되 이슈 설명은 기존 그대로 유지합니다.
 
+### 시장경보 · 다음 거래일 커트라인 (v1.5.0)
+
+형준님이 급등주·추적관찰·일정 카드를 볼 때 **종목명 바로 옆 배지**로 KRX 시장경보 상태와 다음 거래일 커트라인을 바로 확인할 수 있게 만든 기능입니다.
+
+- **경보 배지 (종목명 바로 옆):** `투자주의` · `경고예고` · `투자경고` · `위험예고` · `투자위험` · `정지예고` · `거래정지` — 시장경보가 없으면 조용한 `정상` 태그를 붙입니다.
+- **강조 배지:** `경고임박`(`warningCutline.reachableTomorrow: true`) · `정지임박`(`haltCutline.reachableTomorrow: true`) — 다음 거래일 상한가(+30%, 호가단위 절사) 안에서 커트라인 도달이 가능할 때만 표시합니다.
+- **경보 박스(카드에서 접지 않아도 보임):** 경보 사유(`detail`)와 **다음 거래일 경고 기준가**(`00,000원 (+00.0%, 5일 +60%)`) · **정지 기준가**(`00,000원 (+00.0%, 2일 +40%)`), `상한가 내 도달 가능`/`상한가 밖` 태그. 카드를 펼치면 기준 거래일·계산 근거·출처가 있는 `경보 · 커트라인 상세`가 열립니다.
+- **필터 칩 (`급등주`·`추적관찰` 탭):** `전체` / `경보·예고` / `경고임박` / `주의` / `경고·위험·정지`
+- **하단 안내 한 줄:** `※ 공개 주가 요건 기준 참고치 · 계좌 관여율 기반 투자주의/불건전요건 사전 예측 제외`
+
+**커트라인 계산 기준 (KRX 시장감시규정 · KIND 공시, 2026-12-30 폐장 종가 기준 · 대상 거래일 2027-01-04)**
+
+- **경고 기준가** — 다음 거래일 종가가 넘어야 하는 가장 가까운(가장 낮은) 공개 주가 기준선
+  - 초단기 `3일 전 종가 × 2.00` · 단기 `5일 전 종가 × 1.60` · 중장기 `15일 전 종가 × 2.00` · 투자주의 반복(최근 15일 중 5일 이상 투자주의) `15일 전 종가 × 1.75`
+  - 공통: 당일 종가가 직전 15거래일 최고 종가보다 높아야 하고(신규상장 15일 미경과 종목은 상장일 이후 최고 종가), 전일 시가총액 순위 100위 이내 종목은 대상에서 제외합니다.
+  - 종목별로 실제 KIND 지정예고·재지정 예고 공시가 있으면 그 공시의 유형(3일/5일/15일 기준, 경고 재지정은 `2일 전 종가 × 1.40` + 지정·해제 전일 종가 초과)을 그대로 씁니다.
+- **정지 기준가** — 이미 `투자경고` 상태인 종목에만 표시: `2일 전 종가 × 1.40` 이상이면서 경고 지정 전일 종가보다 높으면 그 다음 거래일 1일 매매거래정지.
+- **정직 원칙:** 계좌 관여율 기반의 `투자주의` 사전 예측과 `불건전요건`(45%·75% 상승 + 특정계좌 매수관여)은 비공개 계좌 데이터라 미리 계산하지 않습니다. KRX/KIND 공시로 확인된 상태와 공개 일봉 종가로 계산 가능한 주가 기준 커트라인만 넣습니다.
+
 ### 영웅문4 [0150] 조건검색식
 
 `(A and B) or (C and D) or (E and F)` — 괄호 필수, 대상변경에서 ETF/ETN·스팩·우선주·관리종목 제외 체크
@@ -46,7 +65,7 @@
 
 ## 다운로드 (APK)
 
-- 현재 버전: **v1.4.0** (일정 탭 추가 · 테마별 묶어보기 · 추적관찰 5거래일 `D+1~D+5` · `versionCode 5`)
+- 현재 버전: **v1.5.0** (시장경보 배지 · 다음 거래일 경고/정지 커트라인 · `versionCode 6`)
 - 최신 APK: [krx-gainers-viewer.apk](https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest/download/krx-gainers-viewer.apk)
 - 릴리스 페이지: <https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest>
 - GitHub Actions 빌드 기록: <https://github.com/blissjun2-lab/krx-gainers-viewer/actions>
@@ -57,6 +76,8 @@
 
 - **날짜별 급등주 보기**: 최신 거래일이 맨 앞에 오는 날짜 칩 + 코스피·코스닥 마감 지수 요약 바
 - **조건 필터 칩**: `전체` / `1,000억↑ & +13%↑` / `700억↑ & +23%↑` / `상한가 & 300억↑` / `상한가·신규상장`
+- **경보 필터 칩 (v1.5.0)**: `전체` / `경보·예고` / `경고임박` / `주의` / `경고·위험·정지` (급등주·추적관찰 탭)
+- **시장경보 표시 (v1.5.0)**: 급등주·추적관찰·일정 카드 모두 **종목명 바로 옆**에 경보 배지(`주의`·`경고예고`·`투자경고`·`위험예고`·`투자위험`·`정지예고`·`거래정지`, 없으면 조용한 `정상`)와 `경고임박`/`정지임박` 강조 배지. 카드 안 경보 박스에 사유와 `다음 거래일 경고 기준가` / `정지 기준가`(금액·괴리율·규칙·도달 가능 여부)를 표시하고, 펼치면 상세 근거를 보여 줍니다.
 - **정렬**: `등락률순` / `거래대금순` / `테마별` (테마 헤더 `보안 · 3종목` 아래에 묶어 보기, `전체 기간`에서는 날짜별 테마 묶음)
 - **검색**: 종목명 · 종목코드 · 이슈 키워드 검색, `전체 기간` 토글로 모든 거래일 통합 검색
 - **종목 카드**: 종목명·코드·시장, 등락률(상승 빨강), 종가, 거래대금, `#테마` 배지, 충족 조건 배지(조건A/조건B/조건C), **오른 이슈**
@@ -102,7 +123,14 @@
           "upperLimit": false, "newListing": true,
           "summary": "한 줄 이슈", "issue": "상세 이슈", "keywords": ["신규상장"],
           "theme": "연료전지·ESS", "themes": ["연료전지·ESS", "신규상장", "전력·인프라"],
-          "catalyst": { "status": "alive", "nextDate": "2027-01-22", "dateText": "2027-01-22 (1개월)", "title": "1개월 보호예수 해제" }
+          "catalyst": { "status": "alive", "nextDate": "2027-01-22", "dateText": "2027-01-22 (1개월)", "title": "1개월 보호예수 해제" },
+          "alert": {
+            "status": "warning_notice", "label": "경고예고",
+            "detail": "2027-01-04 투자경고 지정예고 — 12/30 종가가 3일 전 대비 +119%",
+            "asOf": "2026-12-30", "targetDate": "2027-01-04",
+            "warningCutline": { "price": 59400, "pctFromClose": 18.6, "rule": "3일 +100%", "reachableTomorrow": true, "note": "3일 전(12/28) 종가 29,700원×2.00 …" },
+            "haltCutline": null
+          }
         }
       ]
     }
@@ -145,11 +173,17 @@
 - `tracking`: 급등 후 5거래일 ±5% 추적관찰. `items[]`는 `code`·`baseDate`·`baseClose`·`dayOffset(1~5)`가 필수이고, `currentDate`·`currentClose`·`diffPct`·`inBand`는 종가 확인 후 채웁니다(null이면 앱에서 `대기`로 표시). `diffPct`가 없고 `currentClose`가 있으면 앱이 `(currentClose - baseClose) / baseClose × 100`으로 계산합니다. 생략·빈 배열이어도 정상 동작합니다.
 - `catalysts[]` (v1.4.0): 일정 탭 데이터. `code`·`name`·`label`·`status`(`alive`/`long_term`/`done`/`canceled`)·`dateText`·`title`이 필수이고, `baseDate`·`baseClose`·`nextDate`(YYYY-MM-DD 또는 null)·`detail`·`milestones[{date,label}]`·`riskNote`·`source`는 선택입니다. 생략·빈 배열이어도 정상 동작합니다.
 - `days[].items[].catalyst` (선택): 기존 급등주·추적관찰 카드의 작은 일정 배지용 요약 `{ status: "alive"|"long_term"|"none"|"done"|"canceled", nextDate, dateText, title }`. `status: "none"`이면 배지가 붙지 않고 일정 탭 기본 목록에서도 제외됩니다.
+- `alert` (v1.5.0, 선택): 시장경보 상태와 다음 거래일 커트라인. `days[].items[]`(최신 급등일)·`tracking.items[]`·`catalysts[]`에 붙습니다(없어도 앱은 그대로 동작).
+  - `status`: `normal` | `caution` | `warning_notice` | `warning` | `risk_notice` | `risk` | `halt_notice` | `halted`(+ `unknown`), `label`: `정상` | `투자주의` | `경고예고` | `투자경고` | `위험예고` | `투자위험` | `정지예고` | `거래정지`
+  - `detail`: 사유 한 줄 · `asOf`: 기준 거래일(YYYY-MM-DD) · `targetDate`: 대상 거래일(YYYY-MM-DD) · `source`: 근거 공시(선택)
+  - `top100Excluded`(bool)·`top100Rank`(int): 전일 시총 100위 이내라 투자경고 지정·예고 대상에서 제외되는 종목
+  - `warningCutline` / `haltCutline` (객체 또는 null): `{ price, pctFromClose, rule, reachableTomorrow, note }` — `reachableTomorrow`는 다음 거래일 상한가(전일 종가×1.30, 호가단위 절사) 안에 들어오는지 여부
+  - `meta.alertNote`(하단 안내 문구)·`meta.alertAsOf`·`meta.alertTargetDate`·`meta.alertBasis`(선택)
 
 ## 데이터 업데이트
 
-1. `data/gainers.json`의 `days`에 새 거래일을 추가 (최신이 앞에 오지 않아도 앱이 날짜 내림차순으로 정렬합니다). 일정이 있는 종목은 `catalysts[]`와 각 `items[].catalyst`도 함께 갱신합니다
-2. `python3 tools/sync_assets.py` 실행 → `app/src/main/assets/gainers.json`, `gainers.js` 재생성 (`catalysts[]`·`items[].catalyst`도 검증·동기화)
+1. `data/gainers.json`의 `days`에 새 거래일을 추가 (최신이 앞에 오지 않아도 앱이 날짜 내림차순으로 정렬합니다). 일정이 있는 종목은 `catalysts[]`와 각 `items[].catalyst`도 함께 갱신합니다. 시장경보·커트라인(`alert`)은 기준 거래일(폐장일)의 최신 급등주·추적관찰·일정 종목에 다음 거래일 기준으로 다시 계산해 넣습니다
+2. `python3 tools/sync_assets.py` 실행 → `app/src/main/assets/gainers.json`, `gainers.js` 재생성 (`catalysts[]`·`items[].catalyst`·`alert`도 검증·동기화)
 3. `main`에 커밋·푸시하면 GitHub Actions가 APK를 다시 빌드하고 `latest` 릴리스의 APK를 자동으로 갱신
 4. 이미 설치된 앱은 **새로고침** 버튼(또는 다음 실행 시 자동)으로 `data/gainers.json` 최신 내용을 반영
 

@@ -30,6 +30,68 @@ def _is_ymd(s) -> bool:
     return 1 <= int(m) <= 12 and 1 <= int(d) <= 31
 
 
+ALERT_STATUSES = {
+    "normal", "caution", "warning_notice", "warning",
+    "risk_notice", "risk", "halt_notice", "halted", "unknown",
+}
+
+
+def _is_number(v) -> bool:
+    return not isinstance(v, bool) and isinstance(v, (int, float))
+
+
+def _validate_cutline(c, where: str):
+    """경고/정지 커트라인 객체(또는 null) 검증."""
+    if c is None:
+        return None
+    if not isinstance(c, dict):
+        return f"{where}가 객체 또는 null이 아닙니다."
+    if not _is_number(c.get("price")) or c.get("price") <= 0:
+        return f"{where}.price가 0보다 큰 숫자가 아닙니다."
+    if not _is_number(c.get("pctFromClose")):
+        return f"{where}.pctFromClose가 숫자가 아닙니다."
+    if not isinstance(c.get("rule"), str) or not c.get("rule").strip():
+        return f"{where}.rule이 비어 있습니다."
+    if not isinstance(c.get("reachableTomorrow"), bool):
+        return f"{where}.reachableTomorrow가 true/false가 아닙니다."
+    note = c.get("note")
+    if note is not None and not isinstance(note, str):
+        return f"{where}.note가 문자열이 아닙니다."
+    return None
+
+
+def _validate_alert(alert, where: str):
+    """선택 필드 alert(시장경보·커트라인) 검증. 없으면 None."""
+    if alert is None:
+        return None
+    if not isinstance(alert, dict):
+        return f"{where}가 객체가 아닙니다."
+    if alert.get("status") not in ALERT_STATUSES:
+        return f"{where}.status가 허용값이 아닙니다."
+    label = alert.get("label")
+    if not isinstance(label, str) or not label.strip():
+        return f"{where}.label이 비어 있습니다."
+    for key in ("detail", "asOf", "targetDate", "source"):
+        v = alert.get(key)
+        if v is not None and not isinstance(v, str):
+            return f"{where}.{key}가 문자열이 아닙니다."
+    for key in ("asOf", "targetDate"):
+        v = alert.get(key)
+        if v is not None and v != "" and not _is_ymd(v):
+            return f"{where}.{key}가 YYYY-MM-DD가 아닙니다."
+    if "top100Excluded" in alert and not isinstance(alert.get("top100Excluded"), bool):
+        return f"{where}.top100Excluded가 true/false가 아닙니다."
+    rank = alert.get("top100Rank")
+    if rank is not None and (isinstance(rank, bool) or not isinstance(rank, int)):
+        return f"{where}.top100Rank가 정수가 아닙니다."
+    for key in ("warningCutline", "haltCutline"):
+        if key in alert:
+            err = _validate_cutline(alert.get(key), f"{where}.{key}")
+            if err:
+                return err
+    return None
+
+
 def main() -> int:
     with open(SRC, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -43,6 +105,12 @@ def main() -> int:
 
     item_catalyst_states = {"alive", "long_term", "none", "done", "canceled"}
     total_items = 0
+    alert_counts = {}
+
+    def _count_alert(alert):
+        if isinstance(alert, dict):
+            st = alert.get("status")
+            alert_counts[st] = alert_counts.get(st, 0) + 1
     for i, day in enumerate(days):
         if not isinstance(day, dict):
             return fail(f"days[{i}]가 객체가 아닙니다.")
@@ -80,6 +148,11 @@ def main() -> int:
                 nd = ic.get("nextDate")
                 if nd is not None and not _is_ymd(nd):
                     return fail(f"{day['date']} items[{j}].catalyst.nextDate가 YYYY-MM-DD가 아닙니다.")
+            # --- optional: item.alert (시장경보 상태 · 다음 거래일 경고/정지 커트라인) ---
+            err = _validate_alert(item.get("alert"), f"{day['date']} items[{j}].alert")
+            if err:
+                return fail(err)
+            _count_alert(item.get("alert"))
         total_items += len(items)
 
     # --- optional: condC in meta (조건 C: 상한가 & 300억↑) ---
@@ -127,6 +200,11 @@ def main() -> int:
             ib = ti.get("inBand")
             if ib is not None and not isinstance(ib, bool):
                 return fail(f"tracking.items[{k}].inBand가 true/false/null이 아닙니다.")
+            # --- optional: tracking.items[].alert ---
+            err = _validate_alert(ti.get("alert"), f"tracking.items[{k}].alert")
+            if err:
+                return fail(err)
+            _count_alert(ti.get("alert"))
         tracking_count = len(t_items)
 
     # --- optional: catalysts (일정 탭: 테마·공시·기업 일정) ---
@@ -170,6 +248,11 @@ def main() -> int:
                     md = msv.get("date")
                     if md is not None and not _is_ymd(md):
                         return fail(f"catalysts[{k}].milestones[{m}].date가 YYYY-MM-DD 또는 null이 아닙니다.")
+            # --- optional: catalysts[].alert ---
+            err = _validate_alert(c.get("alert"), f"catalysts[{k}].alert")
+            if err:
+                return fail(err)
+            _count_alert(c.get("alert"))
             catalyst_states[c["status"]] += 1
         catalyst_total = len(catalysts)
 
@@ -195,6 +278,9 @@ def main() -> int:
         f"(alive={catalyst_states['alive']}, long_term={catalyst_states['long_term']}, "
         f"done={catalyst_states['done']}, canceled={catalyst_states['canceled']})"
     )
+    if alert_counts:
+        parts = ", ".join(f"{k}={v}" for k, v in sorted(alert_counts.items()))
+        print(f"alerts: {sum(alert_counts.values())} ({parts})")
     return 0
 
 

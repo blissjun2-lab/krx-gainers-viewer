@@ -23,8 +23,9 @@ import java.net.URL
  * 새로고침 시 GitHub raw의 data/gainers.json을 내려받아 최신 거래일의 급등주·이슈를 표시한다.
  * 외부 https 링크(네이버 증권 종목 페이지 등)는 WebView 안이 아니라 기본 브라우저로 연다.
  *
- * 카드 안 '추정 거래대금' 막대는 네이버 차트 JSON API(api.stock.naver.com)를 쓰는데,
- * 이 API는 Origin 헤더가 null인 요청(WebView의 file:// 페이지)을 403으로 거부한다.
+ * 카드 안 '추정 거래대금' 막대는 네이버 차트 JSON API(api.stock.naver.com)를 쓰고,
+ * 장중 실시간 현재가(v1.5.1)는 네이버 증권 모바일 시세 API(m.stock.naver.com/api/stock/{code}/basic)를 쓴다.
+ * 이 API들은 Origin 헤더가 null인 요청(WebView의 file:// 페이지)을 403으로 거부하거나 CORS 헤더가 없다.
  * 그래서 해당 API 요청만 shouldInterceptRequest에서 네이티브로 대신 받아와
  * Access-Control-Allow-Origin: * 응답으로 돌려준다.
  */
@@ -53,7 +54,7 @@ class MainActivity : Activity() {
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
-                    return interceptNaverChart(request)
+                    return interceptNaverApi(request)
                 }
 
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -83,21 +84,24 @@ class MainActivity : Activity() {
     }
 
     /**
-     * 네이버 차트 JSON API(https://api.stock.naver.com/chart/domestic/item/...)만 가로채서
+     * 네이버 시세 JSON API만 가로채서(https://api.stock.naver.com/chart/domestic/item/...,
+     * https://api.stock.naver.com/stock/..., https://m.stock.naver.com/api/stock/...)
      * 네이티브 HTTP 요청(Origin 헤더 없음)으로 받아온 뒤 CORS 헤더를 붙여 돌려준다.
      * 그 밖의 요청은 null을 돌려 WebView 기본 처리로 넘긴다.
      */
-    private fun interceptNaverChart(request: WebResourceRequest?): WebResourceResponse? {
+    private fun interceptNaverApi(request: WebResourceRequest?): WebResourceResponse? {
         val req = request ?: return null
         val uri = req.url ?: return null
         if (req.method != "GET") return null
-        if (uri.host != "api.stock.naver.com") return null
+        val host = uri.host ?: return null
         val path = uri.path ?: return null
-        if (!path.startsWith("/chart/domestic/item/")) return null
-        return fetchNaverChart(uri.toString())
+        val allowed = (host == "api.stock.naver.com" && (path.startsWith("/chart/domestic/item/") || path.startsWith("/stock/"))) ||
+            (host == "m.stock.naver.com" && path.startsWith("/api/stock/"))
+        if (!allowed) return null
+        return fetchNaverApi(uri.toString())
     }
 
-    private fun fetchNaverChart(url: String): WebResourceResponse {
+    private fun fetchNaverApi(url: String): WebResourceResponse {
         var conn: HttpURLConnection? = null
         try {
             val c = (URL(url).openConnection() as HttpURLConnection).apply {

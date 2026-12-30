@@ -52,6 +52,13 @@
 - **정지 기준가** — 이미 `투자경고` 상태인 종목에만 표시: `2일 전 종가 × 1.40` 이상이면서 경고 지정 전일 종가보다 높으면 그 다음 거래일 1일 매매거래정지.
 - **정직 원칙:** 계좌 관여율 기반의 `투자주의` 사전 예측과 `불건전요건`(45%·75% 상승 + 특정계좌 매수관여)은 비공개 계좌 데이터라 미리 계산하지 않습니다. KRX/KIND 공시로 확인된 상태와 공개 일봉 종가로 계산 가능한 주가 기준 커트라인만 넣습니다.
 
+### 최근 종가(현재가) · 경보 한 줄 비교 · 장중 실시간 현재가 (v1.5.1)
+
+- **일정 탭 가격 두 칸:** 카드 가격 줄을 `급등일(D0) 종가` | `최근 종가(현재가) · D0 대비 +0.0%` 두 칸으로 보여 줍니다(`추적관찰` 탭 `t-prices`와 같은 톤). `data/gainers.json`의 `catalysts[]`에 `currentDate`·`currentClose`·`diffPct`를 채우며, 없으면 `alert.asOfClose`로 폴백합니다.
+- **경보 박스 한 줄 비교 (급등주·추적관찰·일정 공통):** `현재 50,100원 → 경고 59,400원` `(+18.6% · 3일 +100%)` `[도달 가능]` / 투자경고 종목은 `현재 383,000원 → 정지 531,300원` `(+38.7% · 2일 +40%)` `[상한가 밖]` / 시총 상위 100위 이내 제외 종목은 `현재 00,000원 · 투자경고 제외(시총 100위 내)`.
+- **장중 실시간 현재가(선택 · 안전 폴백):** KRX 정규장(평일 09:00~15:30 KST) 시간에만 네이버 증권 모바일 시세 API(`https://m.stock.naver.com/api/stock/{code}/basic`)를 조용히 조회해, 응답이 오면 `현재가` + `실시간 ±%` 배지로 보여 줍니다. 장외·휴장·오프라인·CORS 차단·다른 날짜 응답이면 아무 에러 없이 `data/gainers.json`의 최신 확정 종가(`종가`)로 폴백합니다. (90초마다 갱신, 장 마감 후에는 확정 종가 표시로 복귀. Android WebView는 `MainActivity`의 CORS 인터셉터로 이 API를 네이티브로 받아옵니다.)
+- **경보 박스의 `현재` 금액은 기준 거래일 확정 종가**(`alert.asOfClose`, 12/30) 기준입니다. `(+18.6% · 3일 +100%)` 같은 괴리율이 이 종가 기준으로 계산되기 때문이며, 장중 실시간 현재가는 카드 가격 칸에 별도로 표시됩니다.
+
 ### 영웅문4 [0150] 조건검색식
 
 `(A and B) or (C and D) or (E and F)` — 괄호 필수, 대상변경에서 ETF/ETN·스팩·우선주·관리종목 제외 체크
@@ -65,7 +72,7 @@
 
 ## 다운로드 (APK)
 
-- 현재 버전: **v1.5.0** (시장경보 배지 · 다음 거래일 경고/정지 커트라인 · `versionCode 6`)
+- 현재 버전: **v1.5.1** (일정 탭 최근 종가(현재가) · 경보 박스 한 줄 비교 · 장중 실시간 현재가 안전 폴백 · `versionCode 7`)
 - 최신 APK: [krx-gainers-viewer.apk](https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest/download/krx-gainers-viewer.apk)
 - 릴리스 페이지: <https://github.com/blissjun2-lab/krx-gainers-viewer/releases/latest>
 - GitHub Actions 빌드 기록: <https://github.com/blissjun2-lab/krx-gainers-viewer/actions>
@@ -77,7 +84,8 @@
 - **날짜별 급등주 보기**: 최신 거래일이 맨 앞에 오는 날짜 칩 + 코스피·코스닥 마감 지수 요약 바
 - **조건 필터 칩**: `전체` / `1,000억↑ & +13%↑` / `700억↑ & +23%↑` / `상한가 & 300억↑` / `상한가·신규상장`
 - **경보 필터 칩 (v1.5.0)**: `전체` / `경보·예고` / `경고임박` / `주의` / `경고·위험·정지` (급등주·추적관찰 탭)
-- **시장경보 표시 (v1.5.0)**: 급등주·추적관찰·일정 카드 모두 **종목명 바로 옆**에 경보 배지(`주의`·`경고예고`·`투자경고`·`위험예고`·`투자위험`·`정지예고`·`거래정지`, 없으면 조용한 `정상`)와 `경고임박`/`정지임박` 강조 배지. 카드 안 경보 박스에 사유와 `다음 거래일 경고 기준가` / `정지 기준가`(금액·괴리율·규칙·도달 가능 여부)를 표시하고, 펼치면 상세 근거를 보여 줍니다.
+- **시장경보 표시 (v1.5.0 · v1.5.1 개편)**: 급등주·추적관찰·일정 카드 모두 **종목명 바로 옆**에 경보 배지(`주의`·`경고예고`·`투자경고`·`위험예고`·`투자위험`·`정지예고`·`거래정지`, 없으면 조용한 `정상`)와 `경고임박`/`정지임박` 강조 배지. 카드 안 경보 박스는 **`현재 50,100원 → 경고 59,400원 (+18.6% · 3일 +100%) [도달 가능]`** 처럼 한 줄 비교로 보여 주고(투자경고는 `→ 정지`, 시총 100위 내는 `현재 00,000원 · 투자경고 제외(시총 100위 내)`), 펼치면 상세 근거를 보여 줍니다.
+- **장중 실시간 현재가 (v1.5.1)**: 평일 정규장에만 네이버 증권 모바일 시세를 조용히 읽어 가격 칸에 `현재가` + `실시간 ±%` 배지를 붙입니다. 실패하면 최신 확정 종가로 자동 폴백합니다.
 - **정렬**: `등락률순` / `거래대금순` / `테마별` (테마 헤더 `보안 · 3종목` 아래에 묶어 보기, `전체 기간`에서는 날짜별 테마 묶음)
 - **검색**: 종목명 · 종목코드 · 이슈 키워드 검색, `전체 기간` 토글로 모든 거래일 통합 검색
 - **종목 카드**: 종목명·코드·시장, 등락률(상승 빨강), 종가, 거래대금, `#테마` 배지, 충족 조건 배지(조건A/조건B/조건C), **오른 이슈**
@@ -90,7 +98,7 @@
 - **일정 탭 (v1.4.0)**: 테마·공시·기업 일정이 아직 남아 있는 종목만 계속 모아 보는 탭 (하단 탭 `급등주 / 추적관찰 / 일정 / 조건·안내`)
   - 필터 칩: `살아있음`(기본, `alive`+`long_term`) / `중장기` / `전체` / `종료·철회`
   - 정렬: `가까운 일정순`(기본, D-day) / `최신 급등일순`
-  - 카드: 종목명·코드·시장, **D-day 배지**(오늘 날짜로 자동 계산, 지난 일정은 `경과`), 상태 배지(`일정 살아있음`/`중장기 일정`/`일정 종료`/`연기·철회`), `#테마` 태그, 일정 날짜·제목·상세, `milestones` 칩, 리스크 메모, 급등일(D0)·종가, 탭 → 상세·차트·네이버 증권
+  - 카드: 종목명·코드·시장, **D-day 배지**(오늘 날짜로 자동 계산, 지난 일정은 `경과`), 상태 배지(`일정 살아있음`/`중장기 일정`/`일정 종료`/`연기·철회`), `#테마` 태그, **가격 두 칸**(`급등일(D0) 종가` | `최근 종가(현재가) · D0 대비 등락률`), 일정 날짜·제목·상세, `milestones` 칩, 리스크 메모, 탭 → 상세·차트·네이버 증권
   - 급등주·추적관찰 카드에도 일정이 살아 있으면 작은 배지(`📅 D-N` / `📅 중장기`)가 붙습니다.
 - **조건·안내 탭**: 조건식(A/B/C)·대상·영웅문4 [0150] 조건식·추적관찰 규칙·일정 규칙·데이터 주소·마지막 갱신 시각
 - **새로고침**: GitHub raw의 `data/gainers.json`을 내려받아 앱 재설치 없이 최신 거래일을 추가로 표시.
@@ -128,6 +136,7 @@
             "status": "warning_notice", "label": "경고예고",
             "detail": "2027-01-04 투자경고 지정예고 — 12/30 종가가 3일 전 대비 +119%",
             "asOf": "2026-12-30", "targetDate": "2027-01-04",
+            "asOfClose": 50100,
             "warningCutline": { "price": 59400, "pctFromClose": 18.6, "rule": "3일 +100%", "reachableTomorrow": true, "note": "3일 전(12/28) 종가 29,700원×2.00 …" },
             "haltCutline": null
           }
@@ -152,6 +161,7 @@
     {
       "code": "114190", "name": "강원에너지", "market": "코스닥",
       "baseDate": "2026-12-30", "baseClose": 10490,
+      "currentDate": "2026-12-30", "currentClose": 10490, "diffPct": 0.0,
       "status": "alive", "label": "일정 살아있음",
       "nextDate": "2027-02-10",
       "dateText": "2027-02-10 임시주총 · 03-12 합병기일 · 03-29 신주상장",
@@ -171,11 +181,11 @@
 - `valueNote`가 있으면 표시용 거래대금 문자열로 우선 사용합니다(예: `1,771~1,774억`).
 - `theme`·`themes` (v1.4.0): 그날 실제 상승 이슈 기준의 핵심 테마명과 보조 태그 배열. `테마별` 묶어보기와 카드의 `#테마` 배지에 쓰입니다(업종이 아니라 테마 기준, 동반 수급 종목도 그날의 테마로 묶음).
 - `tracking`: 급등 후 5거래일 ±5% 추적관찰. `items[]`는 `code`·`baseDate`·`baseClose`·`dayOffset(1~5)`가 필수이고, `currentDate`·`currentClose`·`diffPct`·`inBand`는 종가 확인 후 채웁니다(null이면 앱에서 `대기`로 표시). `diffPct`가 없고 `currentClose`가 있으면 앱이 `(currentClose - baseClose) / baseClose × 100`으로 계산합니다. 생략·빈 배열이어도 정상 동작합니다.
-- `catalysts[]` (v1.4.0): 일정 탭 데이터. `code`·`name`·`label`·`status`(`alive`/`long_term`/`done`/`canceled`)·`dateText`·`title`이 필수이고, `baseDate`·`baseClose`·`nextDate`(YYYY-MM-DD 또는 null)·`detail`·`milestones[{date,label}]`·`riskNote`·`source`는 선택입니다. 생략·빈 배열이어도 정상 동작합니다.
+- `catalysts[]` (v1.4.0 · v1.5.1): 일정 탭 데이터. `code`·`name`·`label`·`status`(`alive`/`long_term`/`done`/`canceled`)·`dateText`·`title`이 필수이고, `baseDate`·`baseClose`·`currentDate`(YYYY-MM-DD)·`currentClose`(최근 확정 종가)·`diffPct`(D0 대비 등락률, 없으면 앱이 계산)·`nextDate`(YYYY-MM-DD 또는 null)·`detail`·`milestones[{date,label}]`·`riskNote`·`source`는 선택입니다. 생략·빈 배열이어도 정상 동작합니다. `currentClose`가 없으면 `alert.asOfClose`로 폴백합니다.
 - `days[].items[].catalyst` (선택): 기존 급등주·추적관찰 카드의 작은 일정 배지용 요약 `{ status: "alive"|"long_term"|"none"|"done"|"canceled", nextDate, dateText, title }`. `status: "none"`이면 배지가 붙지 않고 일정 탭 기본 목록에서도 제외됩니다.
 - `alert` (v1.5.0, 선택): 시장경보 상태와 다음 거래일 커트라인. `days[].items[]`(최신 급등일)·`tracking.items[]`·`catalysts[]`에 붙습니다(없어도 앱은 그대로 동작).
   - `status`: `normal` | `caution` | `warning_notice` | `warning` | `risk_notice` | `risk` | `halt_notice` | `halted`(+ `unknown`), `label`: `정상` | `투자주의` | `경고예고` | `투자경고` | `위험예고` | `투자위험` | `정지예고` | `거래정지`
-  - `detail`: 사유 한 줄 · `asOf`: 기준 거래일(YYYY-MM-DD) · `targetDate`: 대상 거래일(YYYY-MM-DD) · `source`: 근거 공시(선택)
+  - `detail`: 사유 한 줄 · `asOf`: 기준 거래일(YYYY-MM-DD) · `targetDate`: 대상 거래일(YYYY-MM-DD) · `asOfClose`(v1.5.1, 기준 거래일 확정 종가 — 경보 박스 `현재` 금액 폴백) · `source`: 근거 공시(선택)
   - `top100Excluded`(bool)·`top100Rank`(int): 전일 시총 100위 이내라 투자경고 지정·예고 대상에서 제외되는 종목
   - `warningCutline` / `haltCutline` (객체 또는 null): `{ price, pctFromClose, rule, reachableTomorrow, note }` — `reachableTomorrow`는 다음 거래일 상한가(전일 종가×1.30, 호가단위 절사) 안에 들어오는지 여부
   - `meta.alertNote`(하단 안내 문구)·`meta.alertAsOf`·`meta.alertTargetDate`·`meta.alertBasis`(선택)

@@ -84,6 +84,10 @@ def _validate_alert(alert, where: str):
     rank = alert.get("top100Rank")
     if rank is not None and (isinstance(rank, bool) or not isinstance(rank, int)):
         return f"{where}.top100Rank가 정수가 아닙니다."
+    # --- optional: alert.asOfClose (v1.5.1 — 기준 거래일 확정 종가) ---
+    asc = alert.get("asOfClose")
+    if asc is not None and (isinstance(asc, bool) or not isinstance(asc, (int, float)) or asc <= 0):
+        return f"{where}.asOfClose가 0보다 큰 숫자가 아닙니다."
     for key in ("warningCutline", "haltCutline"):
         if key in alert:
             err = _validate_cutline(alert.get(key), f"{where}.{key}")
@@ -229,6 +233,16 @@ def main() -> int:
             bc = c.get("baseClose")
             if bc is not None and (isinstance(bc, bool) or not isinstance(bc, (int, float))):
                 return fail(f"catalysts[{k}].baseClose가 숫자가 아닙니다.")
+            # --- optional: catalysts[].currentDate / currentClose / diffPct (v1.5.1 최근 종가) ---
+            cd = c.get("currentDate")
+            if cd is not None and not _is_ymd(cd):
+                return fail(f"catalysts[{k}].currentDate가 YYYY-MM-DD가 아닙니다.")
+            cc = c.get("currentClose")
+            if cc is not None and (isinstance(cc, bool) or not isinstance(cc, (int, float))):
+                return fail(f"catalysts[{k}].currentClose가 숫자 또는 null이 아닙니다.")
+            dp = c.get("diffPct")
+            if dp is not None and (isinstance(dp, bool) or not isinstance(dp, (int, float))):
+                return fail(f"catalysts[{k}].diffPct가 숫자 또는 null이 아닙니다.")
             nd = c.get("nextDate")
             if nd is not None and not _is_ymd(nd):
                 return fail(f"catalysts[{k}].nextDate가 YYYY-MM-DD 또는 null이 아닙니다.")

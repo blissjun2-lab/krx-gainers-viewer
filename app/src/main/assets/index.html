@@ -349,7 +349,7 @@
   .sort-row { margin-top: 4px; }
   .sort-group {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 5px;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -360,7 +360,7 @@
     border: 0;
     background: transparent;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     padding: 8px 4px;
     border-radius: 10px;
@@ -854,6 +854,26 @@
   .cat-base b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
   .cat-source { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.5; }
 
+  /* ---------- Theme badges & groups (테마별 묶어보기) ---------- */
+  .badge.theme-badge { background: #EEE9FF; color: #5B3FD6; }
+  @media (prefers-color-scheme: dark) {
+    .badge.theme-badge { background: #2A2145; color: #C4B5FD; }
+  }
+  .theme-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin: 12px 0 7px;
+    padding: 8px 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid #7C5CE0;
+    border-radius: 11px;
+    box-shadow: var(--shadow);
+  }
+  .theme-head:first-child { margin-top: 2px; }
+  .theme-head-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+  .theme-head-count { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .theme-group-list { display: flex; flex-direction: column; gap: 10px; }
+
   /* ---------- Day groups (전체 기간) ---------- */
   .day-head { margin: 14px 2px 8px; }
   .day-head:first-child { margin-top: 2px; }
@@ -1059,6 +1079,7 @@
         <div class="sort-group" id="sortGroup" role="group" aria-label="정렬">
           <button type="button" data-sort="change_desc" class="active">등락률순</button>
           <button type="button" data-sort="value_desc">거래대금순</button>
+          <button type="button" data-sort="theme">테마별</button>
         </div>
       </div>
       <div class="search-row">
@@ -1084,11 +1105,11 @@
   </section>
 
   <!-- ================= 추적관찰 탭 ================= -->
-  <section id="tab-tracking" class="tab-panel" aria-label="급등 후 3거래일 ±5% 추적관찰">
+  <section id="tab-tracking" class="tab-panel" aria-label="급등 후 5거래일 ±5% 추적관찰">
     <div class="track-rule">
       <div class="track-rule-label">추적관찰 규칙</div>
-      <div class="track-rule-main" id="trackRuleMain">선별 조건 충족 급등주 전용 · 급등 다음날부터 3거래일 · D0 종가 대비 ±5% 이내</div>
-      <div class="track-rule-sub" id="trackRuleSub">대상: (1,000억↑ &amp; +13%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑) 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+3 정규장 종가가 D0 대비 ±5% 이내면 유지</div>
+      <div class="track-rule-main" id="trackRuleMain">선별 조건 충족 급등주 전용 · 급등 다음날부터 5거래일 · D0 종가 대비 ±5% 이내</div>
+      <div class="track-rule-sub" id="trackRuleSub">대상: (1,000억↑ &amp; +13%↑) OR (700억↑ &amp; +23%↑) OR (상한가 &amp; 300억↑) 충족 급등주만 · D0 = 급등일 KRX 정규장 종가 · D+1~D+5 정규장 종가가 D0 대비 ±5% 이내면 유지</div>
     </div>
 
     <div class="track-summary" id="trackSummary"></div>
@@ -1111,7 +1132,7 @@
     <div class="track-rule cat-rule">
       <div class="track-rule-label">일정(카탈리스트) 탭</div>
       <div class="track-rule-main">테마·공시·기업 일정이 아직 남아 있는 급등주만 계속 모아 보는 탭</div>
-      <div class="track-rule-sub">3거래일 추적관찰 기간이 끝나도 일정이 살아 있는 동안 계속 추적 · D-day는 오늘 날짜 기준으로 앱에서 자동 계산(지난 일정은 ‘경과’) · 공시·보도로 확인된 날짜만 표시</div>
+      <div class="track-rule-sub">5거래일 추적관찰 기간이 끝나도 일정이 살아 있는 동안 계속 추적 · D-day는 오늘 날짜 기준으로 앱에서 자동 계산(지난 일정은 ‘경과’) · 공시·보도로 확인된 날짜만 표시</div>
     </div>
 
     <div class="track-summary" id="catSummary"></div>
@@ -1220,7 +1241,7 @@
     date: null,
     datePicked: false,   // 사용자가 날짜 칩을 직접 골랐는지 (새로고침 시 최신 거래일로 이동할지 판단)
     filter: 'all',       // 'all' | 'condA' | 'condB' | 'special'
-    sort: 'change_desc', // 'change_desc' | 'value_desc'
+    sort: 'change_desc', // 'change_desc' | 'value_desc' | 'theme'
     query: '',
     allPeriod: false,
     expanded: {},
@@ -1441,7 +1462,9 @@
           close: it.close,
           summary: it.summary,
           issue: it.issue,
-          keywords: it.keywords
+          keywords: it.keywords,
+          theme: it.theme,
+          themes: it.themes
         };
         if (baseDate && d.date === baseDate) return merged;
         if (!fallback) fallback = merged;
@@ -1522,7 +1545,9 @@
         status: status,
         summary: x.summary || (info && info.summary) || '',
         issue: x.issue || (info && info.issue) || '',
-        keywords: Array.isArray(x.keywords) ? x.keywords : ((info && info.keywords) || [])
+        keywords: Array.isArray(x.keywords) ? x.keywords : ((info && info.keywords) || []),
+        theme: x.theme || (info && info.theme) || '',
+        themes: Array.isArray(x.themes) ? x.themes : ((info && info.themes) || [])
       });
     }
 
@@ -1580,7 +1605,9 @@
         detail: c.detail || '',
         milestones: mss,
         riskNote: c.riskNote || '',
-        source: c.source || ''
+        source: c.source || '',
+        theme: (info && info.theme) || '',
+        themes: (info && info.themes) || []
       });
     }
     return out;
@@ -1640,6 +1667,12 @@
     if (days > 0) return '📅 D-' + days;
     if (days === 0) return '📅 D-DAY';
     return '📅 경과';
+  }
+
+  function themeBadgeHTML(theme, themes) {
+    if (!theme) return '';
+    var tip = '테마: ' + theme + (Array.isArray(themes) && themes.length ? ' (' + themes.join(', ') + ')' : '');
+    return '<span class="badge theme-badge" title="' + esc(tip) + '">#' + esc(theme) + '</span>';
   }
 
   /* 급등주·추적관찰 카드용 작은 일정 배지 */
@@ -1722,7 +1755,8 @@
   function passesQuery(x, q) {
     if (!q) return true;
     var hay = [
-      x.name, x.code, x.market, x.summary, x.issue,
+      x.name, x.code, x.market, x.summary, x.issue, x.theme,
+      (x.themes || []).join(' '),
       (x.keywords || []).join(' '),
       x.upperLimit ? '상한가' : '',
       x.newListing ? '신규상장 상장 첫날' : ''
@@ -2412,7 +2446,7 @@
     var chartKey = 'g:' + key;
     var r = rules();
 
-    var badges = '';
+    var badges = themeBadgeHTML(x.theme, x.themes);
     if (meetsA(x)) badges += '<span class="badge cond-a">조건A · ' + esc(r.a.shortLabel) + '</span>';
     if (meetsB(x)) badges += '<span class="badge cond-b">조건B · ' + esc(r.b.shortLabel) + '</span>';
     if (meetsC(x)) badges += '<span class="badge cond-c">조건C · ' + esc(r.c.shortLabel) + '</span>';
@@ -2471,6 +2505,43 @@
     '</div>';
   }
 
+  /* ---------------- 테마별 묶어보기 ---------------- */
+
+  function themeKeyOf(x) {
+    var t = String((x && x.theme) || '').trim();
+    return t || '기타 테마';
+  }
+
+  function groupByTheme(items) {
+    var order = [];
+    var map = {};
+    for (var i = 0; i < items.length; i++) {
+      var x = items[i];
+      var k = themeKeyOf(x);
+      if (!map[k]) { map[k] = { theme: k, items: [], maxChange: -Infinity }; order.push(k); }
+      map[k].items.push(x);
+      var ch = num(x.changePct);
+      if (!isNaN(ch) && ch > map[k].maxChange) map[k].maxChange = ch;
+    }
+    var out = [];
+    for (var j = 0; j < order.length; j++) out.push(map[order[j]]);
+    out.sort(function (a, b) {
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      if (b.maxChange !== a.maxChange) return b.maxChange - a.maxChange;
+      return String(a.theme).localeCompare(String(b.theme), 'ko');
+    });
+    return out;
+  }
+
+  function themeGroupHTML(tg, day, showDate) {
+    var html = '<div class="theme-head"><span class="theme-head-name">' + esc(tg.theme) + '</span>' +
+      '<span class="theme-head-count">' + esc(tg.items.length) + '종목</span></div>' +
+      '<div class="theme-group-list">';
+    for (var i = 0; i < tg.items.length; i++) html += cardHTML(tg.items[i], day, showDate);
+    html += '</div>';
+    return html;
+  }
+
   function renderList() {
     if (!S.data) return;
     var groups = filteredGroups();
@@ -2487,14 +2558,19 @@
     var parts = [];
     parts.push(S.allPeriod ? ('전체 기간 ' + ((S.data.days || []).length) + '거래일') : dayLabel(currentDay()));
     parts.push(filterLabel());
-    parts.push(S.sort === 'value_desc' ? '거래대금순' : '등락률순');
+    parts.push(S.sort === 'value_desc' ? '거래대금순' : (S.sort === 'theme' ? '테마별' : '등락률순'));
     if (q) parts.push('"' + q + '" 검색');
     $('activeFilterNote').textContent = parts.join(' · ');
 
+    var themeMode = S.sort === 'theme';
     var html = '';
     for (var g = 0; g < groups.length; g++) {
       var grp = groups[g];
-      if (S.allPeriod) {
+      if (themeMode) {
+        var tgs = groupByTheme(grp.items);
+        if (S.allPeriod) html += dayHeadHTML(grp.day);
+        for (var t = 0; t < tgs.length; t++) html += themeGroupHTML(tgs[t], grp.day, S.allPeriod);
+      } else if (S.allPeriod) {
         html += dayHeadHTML(grp.day);
         html += '<div class="day-group-list">';
         for (var k = 0; k < grp.items.length; k++) html += cardHTML(grp.items[k], grp.day, true);
@@ -2555,7 +2631,7 @@
 
     var ccount = catCounts();
     $('catalystInfo').innerHTML =
-      infoRow('목적', '테마·공시·기업 일정이 남아 있는 급등주를 추적관찰(3거래일) 기간 이후에도 계속 모아 보는 탭') +
+      infoRow('목적', '테마·공시·기업 일정이 남아 있는 급등주를 추적관찰(5거래일) 기간 이후에도 계속 모아 보는 탭') +
       infoRow('상태', '<span class="badge cat-alive">일정 살아있음</span> <span class="badge cat-long_term">중장기 일정</span> <span class="badge cat-done">일정 종료</span> <span class="badge cat-canceled">연기·철회</span>') +
       infoRow('D-day', 'nextDate와 오늘 날짜로 앱에서 자동 계산 · 지난 일정은 <b>경과</b> · nextDate가 없으면 <b>일정 미정</b>') +
       infoRow('현재', '살아있음 <b>' + esc(ccount.active) + '종목</b> (중장기 ' + esc(ccount.long_term) + '종목 포함) · 종료·철회 ' + esc(ccount.closed) + '종목') +
@@ -2590,7 +2666,7 @@
 
   function getTracking() {
     if (S.data && S.data.tracking) return S.data.tracking;
-    return { asOfDate: null, bandPct: 5, maxTradingDays: 3, notice: '', items: [] };
+    return { asOfDate: null, bandPct: 5, maxTradingDays: 5, notice: '', items: [] };
   }
 
   function conditionText() {
@@ -2745,6 +2821,7 @@
       '</div>' +
       '<div class="t-badges">' + statusBadge +
         '<span class="badge d-offset">D0 ' + esc(x.baseDate ? shortDotDate(x.baseDate) : '–') + ' 급등</span>' +
+        themeBadgeHTML(x.theme, x.themes) +
         catalystBadgeHTML(x.code, null) +
       '</div>' +
       '<div class="t-prices">' +
@@ -2967,6 +3044,7 @@
       '</div>' +
       '<div class="cat-status-row">' +
         '<span class="badge cat-' + esc(statusCls) + '">' + esc(cat.label || catStatusLabel(cat.status)) + '</span>' +
+        themeBadgeHTML(cat.theme, cat.themes) +
         (cat.dateText ? '<span class="badge cat-date">📅 ' + esc(cat.dateText) + '</span>' : '') +
       '</div>' +
       '<div class="cat-box">' +

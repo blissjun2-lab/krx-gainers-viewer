@@ -58,6 +58,14 @@ def main() -> int:
             for key in ("changePct", "close", "valueEok"):
                 if not isinstance(item.get(key), (int, float)):
                     return fail(f"{day['date']} items[{j}].{key}가 숫자가 아닙니다.")
+            # --- optional: theme / themes (테마별 묶어보기) ---
+            th = item.get("theme")
+            if th is not None and not isinstance(th, str):
+                return fail(f"{day['date']} items[{j}].theme이 문자열이 아닙니다.")
+            ths = item.get("themes")
+            if ths is not None:
+                if not isinstance(ths, list) or any(not isinstance(t, str) for t in ths):
+                    return fail(f"{day['date']} items[{j}].themes가 문자열 배열이 아닙니다.")
             # --- optional: item.catalyst (급등주·추적관찰 카드용 요약 배지) ---
             ic = item.get("catalyst")
             if ic is not None:
@@ -91,7 +99,7 @@ def main() -> int:
         if not isinstance(tracking, dict):
             return fail("tracking이 객체가 아닙니다.")
         band = tracking.get("bandPct", 5)
-        max_days = tracking.get("maxTradingDays", 3)
+        max_days = tracking.get("maxTradingDays", 5)
         if isinstance(band, bool) or not isinstance(band, (int, float)) or band <= 0:
             return fail("tracking.bandPct가 0보다 큰 숫자가 아닙니다.")
         if isinstance(max_days, bool) or not isinstance(max_days, int) or max_days < 1:
